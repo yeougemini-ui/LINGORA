@@ -1,0 +1,2634 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LINGORA (LexiconOS) — Платформа изучения английского</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="light"] {
+      --bg-app: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f3f6;
+      --bg-hover: #eaeef4;
+      --border: #e2e6ee;
+      --border-strong: #cdd4e0;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-tertiary: #6b7280;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      /* 10 Parts of Speech tokens */
+      --pos-noun: #2563eb; --pos-noun-bg: #eff6ff;
+      --pos-pronoun: #16a34a; --pos-pronoun-bg: #f0fdf4;
+      --pos-verb: #dc2626; --pos-verb-bg: #fef2f2;
+      --pos-adjective: #9333ea; --pos-adjective-bg: #faf5ff;
+      --pos-adverb: #ea580c; --pos-adverb-bg: #fff7ed;
+      --pos-preposition: #0d9488; --pos-preposition-bg: #f0fdfa;
+      --pos-conjunction: #4f46e5; --pos-conjunction-bg: #eef2ff;
+      --pos-article: #d97706; --pos-article-bg: #fffbeb;
+      --pos-interjection: #db2777; --pos-interjection-bg: #fdf2f8;
+      --pos-determiner: #0891b2; --pos-determiner-bg: #ecfeff;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0d1117;
+      --bg-surface: #161b22;
+      --bg-subtle: #1f2630;
+      --bg-hover: #28313e;
+      --border: #2a3342;
+      --border-strong: #3d495d;
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-tertiary: #6b7280;
+      --accent: #818cf8;
+      --accent-hover: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --pos-noun: #60a5fa; --pos-noun-bg: rgba(59, 130, 246, 0.16);
+      --pos-pronoun: #4ade80; --pos-pronoun-bg: rgba(34, 197, 94, 0.16);
+      --pos-verb: #f87171; --pos-verb-bg: rgba(239, 68, 68, 0.16);
+      --pos-adjective: #c084fc; --pos-adjective-bg: rgba(168, 85, 247, 0.16);
+      --pos-adverb: #fb923c; --pos-adverb-bg: rgba(249, 115, 22, 0.16);
+      --pos-preposition: #2dd4bf; --pos-preposition-bg: rgba(20, 184, 166, 0.16);
+      --pos-conjunction: #818cf8; --pos-conjunction-bg: rgba(99, 102, 241, 0.16);
+      --pos-article: #fbbf24; --pos-article-bg: rgba(245, 158, 11, 0.16);
+      --pos-interjection: #f472b6; --pos-interjection-bg: rgba(236, 72, 153, 0.16);
+      --pos-determiner: #22d3ee; --pos-determiner-bg: rgba(6, 182, 212, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-app); color: var(--text-primary);
+      font-size: 14px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Layout Shell */
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 248px; flex-shrink: 0; background: var(--bg-surface);
+      border-right: 1px solid var(--border); display: flex; flex-direction: column;
+      position: sticky; top: 0; height: 100vh; z-index: 40;
+      transition: transform 0.22s ease;
+    }
+    .sidebar-brand {
+      padding: 16px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-logo {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+    .sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 10px; }
+    .nav-group-label {
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--text-tertiary); padding: 10px 10px 4px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 9px 11px; border-radius: 9px; border: none; background: transparent;
+      color: var(--text-secondary); font-size: 13px; font-weight: 500;
+      cursor: pointer; text-align: left; transition: all 0.14s ease; text-decoration: none;
+    }
+    .nav-item:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .nav-badge {
+      margin-left: auto; font-size: 11px; padding: 1px 7px; border-radius: 99px;
+      background: var(--bg-subtle); color: var(--text-secondary); font-family: 'JetBrains Mono', monospace;
+    }
+    .nav-item.active .nav-badge { background: var(--accent); color: #fff; }
+
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-surface); border-bottom: 1px solid var(--border);
+      padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .menu-btn { display: none; }
+    .content { padding: 20px; max-width: 1120px; width: 100%; margin: 0 auto; }
+
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+      z-index: 35;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    @media (max-width: 900px) {
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-md); }
+      .menu-btn { display: inline-flex; }
+      .content { padding: 14px; }
+      .topbar { padding: 10px 14px; }
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; box-shadow: var(--shadow-sm);
+    }
+    .card-subtle {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 11px; padding: 12px 14px;
+    }
+
+    /* Grid & Flex helpers */
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 768px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .grid-2-sm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 6px; }
+    .gap-2 { gap: 10px; }
+    .gap-3 { gap: 14px; }
+    .stack > * + * { margin-top: 14px; }
+    .stack-sm > * + * { margin-top: 8px; }
+
+    /* Typography */
+    h1, h2, h3, h4, p { margin: 0; }
+    .h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+    .h3 { font-size: 14px; font-weight: 600; }
+    .muted { color: var(--text-secondary); font-size: 13px; }
+    .small { color: var(--text-tertiary); font-size: 12px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: all 0.14s ease; font-family: inherit; text-decoration: none;
+      min-height: 36px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-surface); border-color: var(--border); color: var(--text-primary); }
+    .btn-secondary:hover:not(:disabled) { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .btn-ghost { background: transparent; color: var(--text-secondary); }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-subtle); color: var(--text-primary); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success-soft); color: var(--success); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; min-height: 30px; border-radius: 8px; }
+
+    /* Inputs & Selects */
+    .input, .select, .textarea {
+      width: 100%; padding: 8px 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg-surface);
+      color: var(--text-primary); font-family: inherit; font-size: 13px;
+      min-height: 38px; transition: border-color 0.14s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    .select option { background: var(--bg-surface); color: var(--text-primary); }
+    .textarea { min-height: 84px; resize: vertical; }
+
+    /* Badges & Progress */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600;
+      background: var(--bg-subtle); color: var(--text-secondary);
+    }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .progress-bar {
+      width: 100%; height: 7px; border-radius: 99px;
+      background: var(--bg-subtle); overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 99px; background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+      border-bottom: 1px solid var(--border);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab {
+      padding: 8px 12px; border: none; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--text-secondary); font-size: 13px;
+      font-weight: 500; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+    .tab:hover { color: var(--text-primary); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+    /* PoS Color Tokens */
+    .pos-token {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: transform 0.1s ease;
+      font-size: 13px; margin: 2px;
+    }
+    .pos-token:hover { transform: translateY(-1px); border-color: currentColor; }
+    .pos-noun { color: var(--pos-noun); background: var(--pos-noun-bg); }
+    .pos-pronoun { color: var(--pos-pronoun); background: var(--pos-pronoun-bg); }
+    .pos-verb { color: var(--pos-verb); background: var(--pos-verb-bg); }
+    .pos-adjective { color: var(--pos-adjective); background: var(--pos-adjective-bg); }
+    .pos-adverb { color: var(--pos-adverb); background: var(--pos-adverb-bg); }
+    .pos-preposition { color: var(--pos-preposition); background: var(--pos-preposition-bg); }
+    .pos-conjunction { color: var(--pos-conjunction); background: var(--pos-conjunction-bg); }
+    .pos-article { color: var(--pos-article); background: var(--pos-article-bg); }
+    .pos-interjection { color: var(--pos-interjection); background: var(--pos-interjection-bg); }
+    .pos-determiner { color: var(--pos-determiner); background: var(--pos-determiner-bg); }
+
+    /* Word Chips */
+    .chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--text-primary); font-size: 13px;
+      font-weight: 500; cursor: pointer; transition: all 0.12s ease;
+    }
+    .chip:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .chip.used { opacity: 0.35; pointer-events: none; }
+    .chip.selected { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+    /* 3D Flashcard */
+    .fc-scene { perspective: 1000px; max-width: 520px; margin: 0 auto; }
+    .fc-card {
+      position: relative; width: 100%; min-height: 270px;
+      transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      cursor: pointer;
+    }
+    .fc-card.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; box-shadow: var(--shadow-md);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center;
+    }
+    .fc-back { transform: rotateY(180deg); justify-content: space-between; align-items: stretch; text-align: left; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-tertiary); font-weight: 600; }
+
+    /* Diff & Feedback */
+    .char-ok { color: var(--success); font-weight: 700; }
+    .char-err { color: var(--danger); text-decoration: underline; font-weight: 700; }
+    .feedback { padding: 12px 14px; border-radius: 10px; font-size: 13px; }
+    .feedback-ok { background: var(--success-soft); color: var(--success); }
+    .feedback-err { background: var(--danger-soft); color: var(--danger); }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52);
+      z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 16px; max-width: 540px; width: 100%; max-height: 90vh;
+      overflow-y: auto; padding: 20px; box-shadow: var(--shadow-md);
+    }
+    .toast-wrap {
+      position: fixed; bottom: 18px; right: 18px; z-index: 70;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      background: var(--text-primary); color: var(--bg-surface);
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-md);
+    }
+    .toast-success { background: var(--success); color: #fff; }
+    .toast-danger { background: var(--danger); color: #fff; }
+
+    .kpi-val { font-size: 24px; font-weight: 700; font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+    .streak-day {
+      flex: 1; padding: 6px 4px; border-radius: 8px; text-align: center;
+      font-size: 11px; background: var(--bg-subtle); color: var(--text-tertiary);
+    }
+    .streak-day.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-wrap"></div>
+
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // 1. UTILITIES & CONSTANTS
+    // =========================================================================
+    const STORAGE_KEY = 'lingora_state_v1';
+
+    const CEFR_LEVELS = [
+      { id: 0, code: 'A1', name: 'Beginner', desc: 'Базовые фразы, Present Simple, простые предложения.' },
+      { id: 1, code: 'A2', name: 'Elementary', desc: 'Повседневное общение, Past/Future Simple, артикли.' },
+      { id: 2, code: 'B1', name: 'Pre-Intermediate', desc: 'Present Perfect, модальные глаголы, связная речь.' },
+      { id: 3, code: 'B2', name: 'Intermediate', desc: 'Пассивный залог, условные предложения, уверенный синтаксис.' },
+      { id: 4, code: 'C1', name: 'Upper-Intermediate', desc: 'Сложные времена, косвенная речь, нюансы стиля.' },
+      { id: 5, code: 'C2', name: 'Advanced', desc: 'Свободное владение грамматикой и точной лексикой.' }
+    ];
+
+    const NAV_ITEMS = [
+      { group: 'Обзор', id: 'dashboard', label: 'Dashboard', icon: '🏠' },
+      { group: 'Академия', id: 'parts-of-speech', label: 'Parts of Speech', icon: '🧩' },
+      { group: 'Академия', id: 'sentence-builder', label: 'Sentence Builder', icon: '🧱' },
+      { group: 'Академия', id: 'grammar-academy', label: 'Grammar Academy', icon: '📘' },
+      { group: 'Словарь', id: 'flashcards', label: 'Flashcards', icon: '🃏' },
+      { group: 'Словарь', id: 'dictionary', label: 'Dictionary', icon: '📖' },
+      { group: 'Навыки', id: 'spelling', label: 'Spelling', icon: '✍️' },
+      { group: 'Навыки', id: 'speaking-listening', label: 'Speaking & Listening', icon: '🎙️' },
+      { group: 'Практика', id: 'practice', label: 'Practice Engine', icon: '⚡' },
+      { group: 'Прогресс', id: 'my-progress', label: 'My Progress', icon: '📊' }
+    ];
+
+    const COLLECTIONS = [
+      { id: 'everyday', name: 'Everyday English' },
+      { id: 'food', name: 'Food' },
+      { id: 'travel', name: 'Travel' },
+      { id: 'work', name: 'Work' },
+      { id: 'home', name: 'Home' },
+      { id: 'people', name: 'People' },
+      { id: 'emotions', name: 'Emotions' },
+      { id: 'technology', name: 'Technology' },
+      { id: 'education', name: 'Education' },
+      { id: 'shopping', name: 'Shopping' }
+    ];
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normText(s) {
+      return String(s ?? '')
+        .toLowerCase()
+        .replace(/[.,!?;:'"()\-]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function dateKey(daysAgo = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function safePct(n, d) {
+      return d > 0 ? Math.max(0, Math.min(100, Math.round((n / d) * 100))) : 0;
+    }
+
+    function showToast(msg, type = '') {
+      const root = document.getElementById('toast-root');
+      if (!root) return;
+      const el = document.createElement('div');
+      el.className = 'toast ' + (type ? 'toast-' + type : '');
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      if (!root) return;
+      root.innerHTML = `<div class="modal-backdrop" data-action="close-modal-bg"><div class="modal-box">${html}</div></div>`;
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      if (root) root.innerHTML = '';
+    }
+
+    function charDiffHtml(userStr, targetStr) {
+      const u = String(userStr || '');
+      const t = String(targetStr || '');
+      const max = Math.max(u.length, t.length);
+      let out = '';
+      for (let i = 0; i < max; i++) {
+        const uc = u[i] || '';
+        const tc = t[i] || '';
+        if (uc.toLowerCase() === tc.toLowerCase() && uc) {
+          out += `<span class="char-ok">${esc(uc)}</span>`;
+        } else {
+          out += `<span class="char-err">${esc(uc || '_')}</span>`;
+        }
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // 2. CURRICULUM DATA (60+ Words, 10 PoS, Builder, 20 Grammar, Listening, Practice)
+    // =========================================================================
+    const INITIAL_WORDS = [
+      // Everyday (6)
+      { id: 'w1', word: 'usually', tr: 'обычно', ipa: '/ˈjuːʒuəli/', pos: 'adverb', col: 'everyday', diff: 'A1', ex: 'I usually drink coffee in the morning.', exRu: 'Я обычно пью кофе утром.', syn: 'normally, generally' },
+      { id: 'w2', word: 'decide', tr: 'решать', ipa: '/dɪˈsaɪd/', pos: 'verb', col: 'everyday', diff: 'A2', ex: 'We need to decide today.', exRu: 'Нам нужно решить сегодня.', forms: 'decide — decided — decided', syn: 'choose' },
+      { id: 'w3', word: 'important', tr: 'важный', ipa: '/ɪmˈpɔːrtənt/', pos: 'adjective', col: 'everyday', diff: 'A1', ex: 'This is an important meeting.', exRu: 'Это важная встреча.', syn: 'essential, key' },
+      { id: 'w4', word: 'because', tr: 'потому что', ipa: '/bɪˈkɒz/', pos: 'conjunction', col: 'everyday', diff: 'A1', ex: 'I stayed home because it rained.', exRu: 'Я остался дома, потому что шёл дождь.', syn: 'since' },
+      { id: 'w5', word: 'habit', tr: 'привычка', ipa: '/ˈhæbɪt/', pos: 'noun', col: 'everyday', diff: 'A2', ex: 'Reading daily is a good habit.', exRu: 'Читать каждый день — хорошая привычка.', syn: 'routine' },
+      { id: 'w6', word: 'between', tr: 'между', ipa: '/bɪˈtwiːn/', pos: 'preposition', col: 'everyday', diff: 'A1', ex: 'The cafe is between the bank and the park.', exRu: 'Кафе находится между банком и парком.', syn: 'amid' },
+      // Food (6)
+      { id: 'w7', word: 'breakfast', tr: 'завтрак', ipa: '/ˈbrekfəst/', pos: 'noun', col: 'food', diff: 'A1', ex: 'She makes a healthy breakfast.', exRu: 'Она готовит полезный завтрак.', syn: 'morning meal' },
+      { id: 'w8', word: 'delicious', tr: 'вкусный', ipa: '/dɪˈlɪʃəs/', pos: 'adjective', col: 'food', diff: 'A1', ex: 'This pasta is really delicious.', exRu: 'Эта паста действительно вкусная.', syn: 'tasty' },
+      { id: 'w9', word: 'eat', tr: 'есть, кушать', ipa: '/iːt/', pos: 'verb', col: 'food', diff: 'A1', ex: 'We eat dinner at seven.', exRu: 'Мы ужинаем в семь.', forms: 'eat — ate — eaten', syn: 'have a meal' },
+      { id: 'w10', word: 'fresh', tr: 'свежий', ipa: '/freʃ/', pos: 'adjective', col: 'food', diff: 'A1', ex: 'I bought fresh vegetables.', exRu: 'Я купил свежие овощи.', syn: 'crisp' },
+      { id: 'w11', word: 'drink', tr: 'пить', ipa: '/drɪŋk/', pos: 'verb', col: 'food', diff: 'A1', ex: 'Drink enough water every day.', exRu: 'Пей достаточно воды каждый день.', forms: 'drink — drank — drunk', syn: 'sip' },
+      { id: 'w12', word: 'recipe', tr: 'рецепт', ipa: '/ˈresəpi/', pos: 'noun', col: 'food', diff: 'A2', ex: 'Can you share this cake recipe?', exRu: 'Можешь поделиться рецептом этого торта?', syn: 'instructions' },
+      // Travel (6)
+      { id: 'w13', word: 'airport', tr: 'аэропорт', ipa: '/ˈeəpɔːrt/', pos: 'noun', col: 'travel', diff: 'A1', ex: 'We arrived at the airport early.', exRu: 'Мы приехали в аэропорт рано.', syn: 'terminal' },
+      { id: 'w14', word: 'ticket', tr: 'билет', ipa: '/ˈtɪkɪt/', pos: 'noun', col: 'travel', diff: 'A1', ex: 'I booked a train ticket online.', exRu: 'Я забронировал билет на поезд онлайн.', syn: 'pass' },
+      { id: 'w15', word: 'go', tr: 'идти, ехать', ipa: '/ɡəʊ/', pos: 'verb', col: 'travel', diff: 'A1', ex: 'They go to Spain every summer.', exRu: 'Они ездят в Испанию каждое лето.', forms: 'go — went — gone', syn: 'travel' },
+      { id: 'w16', word: 'luggage', tr: 'багаж', ipa: '/ˈlʌɡɪdʒ/', pos: 'noun', col: 'travel', diff: 'A2', ex: 'Keep your luggage close to you.', exRu: 'Держите багаж рядом с собой.', syn: 'baggage' },
+      { id: 'w17', word: 'abroad', tr: 'за границей', ipa: '/əˈbrɔːd/', pos: 'adverb', col: 'travel', diff: 'A2', ex: 'She lived abroad for three years.', exRu: 'Она жила за границей три года.', syn: 'overseas' },
+      { id: 'w18', word: 'explore', tr: 'исследовать', ipa: '/ɪkˈsplɔːr/', pos: 'verb', col: 'travel', diff: 'B1', ex: 'We love to explore old cities.', exRu: 'Мы любим исследовать старые города.', forms: 'explore — explored — explored', syn: 'discover' },
+      // Work (6)
+      { id: 'w19', word: 'deadline', tr: 'крайний срок', ipa: '/ˈdedlaɪn/', pos: 'noun', col: 'work', diff: 'B1', ex: 'We finished before the deadline.', exRu: 'Мы закончили до крайнего срока.', syn: 'due date' },
+      { id: 'w20', word: 'colleague', tr: 'коллега', ipa: '/ˈkɒliːɡ/', pos: 'noun', col: 'work', diff: 'A2', ex: 'My colleague helped me with the report.', exRu: 'Мой коллега помог мне с отчётом.', syn: 'coworker' },
+      { id: 'w21', word: 'write', tr: 'писать', ipa: '/raɪt/', pos: 'verb', col: 'work', diff: 'A1', ex: 'I write emails every morning.', exRu: 'Я пишу письма каждое утро.', forms: 'write — wrote — written', syn: 'compose' },
+      { id: 'w22', word: 'schedule', tr: 'расписание', ipa: '/ˈʃedjuːl/', pos: 'noun', col: 'work', diff: 'A2', ex: 'My schedule is very busy today.', exRu: 'Моё расписание сегодня очень плотное.', syn: 'timetable' },
+      { id: 'w23', word: 'achieve', tr: 'достигать', ipa: '/əˈtʃiːv/', pos: 'verb', col: 'work', diff: 'B1', ex: 'You can achieve any goal with practice.', exRu: 'С практикой можно достичь любой цели.', forms: 'achieve — achieved — achieved', syn: 'accomplish' },
+      { id: 'w24', word: 'efficient', tr: 'эффективный', ipa: '/ɪˈfɪʃənt/', pos: 'adjective', col: 'work', diff: 'B2', ex: 'This is a more efficient workflow.', exRu: 'Это более эффективный рабочий процесс.', syn: 'productive' },
+      // Home (6)
+      { id: 'w25', word: 'kitchen', tr: 'кухня', ipa: '/ˈkɪtʃɪn/', pos: 'noun', col: 'home', diff: 'A1', ex: 'The kitchen is bright and clean.', exRu: 'Кухня светлая и чистая.', syn: 'cooking area' },
+      { id: 'w26', word: 'comfortable', tr: 'удобный', ipa: '/ˈkʌmftəbəl/', pos: 'adjective', col: 'home', diff: 'A2', ex: 'This armchair is very comfortable.', exRu: 'Это кресло очень удобное.', syn: 'cozy' },
+      { id: 'w27', word: 'furniture', tr: 'мебель', ipa: '/ˈfɜːrnɪtʃər/', pos: 'noun', col: 'home', diff: 'A2', ex: 'They bought new furniture for the room.', exRu: 'Они купили новую мебель для комнаты.', syn: 'furnishings' },
+      { id: 'w28', word: 'clean', tr: 'убирать, чистый', ipa: '/kliːn/', pos: 'verb', col: 'home', diff: 'A1', ex: 'We clean the apartment on Saturday.', exRu: 'Мы убираем квартиру в субботу.', forms: 'clean — cleaned — cleaned', syn: 'tidy' },
+      { id: 'w29', word: 'neighbor', tr: 'сосед', ipa: '/ˈneɪbər/', pos: 'noun', col: 'home', diff: 'A2', ex: 'Our neighbor is very friendly.', exRu: 'Наш сосед очень дружелюбный.', syn: 'resident' },
+      { id: 'w30', word: 'quietly', tr: 'тихо', ipa: '/ˈkwaɪətli/', pos: 'adverb', col: 'home', diff: 'A2', ex: 'Please close the door quietly.', exRu: 'Пожалуйста, закрой дверь тихо.', syn: 'silently' },
+      // People (6)
+      { id: 'w31', word: 'friend', tr: 'друг', ipa: '/frend/', pos: 'noun', col: 'people', diff: 'A1', ex: 'She is my closest friend.', exRu: 'Она моя самая близкая подруга.', syn: 'companion' },
+      { id: 'w32', word: 'honest', tr: 'честный', ipa: '/ˈɒnɪst/', pos: 'adjective', col: 'people', diff: 'A2', ex: 'I appreciate honest feedback.', exRu: 'Я ценю честную обратную связь.', syn: 'sincere' },
+      { id: 'w33', word: 'speak', tr: 'говорить', ipa: '/spiːk/', pos: 'verb', col: 'people', diff: 'A1', ex: 'He speaks English fluently.', exRu: 'Он свободно говорит по-английски.', forms: 'speak — spoke — spoken', syn: 'talk' },
+      { id: 'w34', word: 'they', tr: 'они', ipa: '/ðeɪ/', pos: 'pronoun', col: 'people', diff: 'A1', ex: 'They live in London.', exRu: 'Они живут в Лондоне.', syn: '' },
+      { id: 'w35', word: 'generous', tr: 'щедрый', ipa: '/ˈdʒenərəs/', pos: 'adjective', col: 'people', diff: 'B1', ex: 'That was a very generous offer.', exRu: 'Это было очень щедрое предложение.', syn: 'kind' },
+      { id: 'w36', word: 'listen', tr: 'слушать', ipa: '/ˈlɪsən/', pos: 'verb', col: 'people', diff: 'A1', ex: 'Listen carefully to the teacher.', exRu: 'Слушай учителя внимательно.', forms: 'listen — listened — listened', syn: 'hear' },
+      // Emotions (6)
+      { id: 'w37', word: 'excited', tr: 'взволнованный, радостный', ipa: '/ɪkˈsaɪtɪd/', pos: 'adjective', col: 'emotions', diff: 'A2', ex: 'I am excited about the trip.', exRu: 'Я в предвкушении поездки.', syn: 'thrilled' },
+      { id: 'w38', word: 'calm', tr: 'спокойный', ipa: '/kɑːm/', pos: 'adjective', col: 'emotions', diff: 'A2', ex: 'Stay calm during the exam.', exRu: 'Сохраняй спокойствие на экзамене.', syn: 'relaxed' },
+      { id: 'w39', word: 'confident', tr: 'уверенный', ipa: '/ˈkɒnfɪdənt/', pos: 'adjective', col: 'emotions', diff: 'B1', ex: 'She feels confident speaking English.', exRu: 'Она чувствует себя уверенно, говоря по-английски.', syn: 'self-assured' },
+      { id: 'w40', word: 'feel', tr: 'чувствовать', ipa: '/fiːl/', pos: 'verb', col: 'emotions', diff: 'A1', ex: 'I feel much better today.', exRu: 'Сегодня я чувствую себя гораздо лучше.', forms: 'feel — felt — felt', syn: 'sense' },
+      { id: 'w41', word: 'wow', tr: 'ого, вау', ipa: '/waʊ/', pos: 'interjection', col: 'emotions', diff: 'A1', ex: 'Wow, that view is amazing!', exRu: 'Ого, этот вид потрясающий!', syn: 'amazing' },
+      { id: 'w42', word: 'curious', tr: 'любопытный', ipa: '/ˈkjʊəriəs/', pos: 'adjective', col: 'emotions', diff: 'B1', ex: 'Children are naturally curious.', exRu: 'Дети любопытны от природы.', syn: 'inquisitive' },
+      // Technology (6)
+      { id: 'w43', word: 'device', tr: 'устройство', ipa: '/dɪˈvaɪs/', pos: 'noun', col: 'technology', diff: 'A2', ex: 'This device connects via Wi-Fi.', exRu: 'Это устройство подключается по Wi-Fi.', syn: 'gadget' },
+      { id: 'w44', word: 'update', tr: 'обновлять', ipa: '/ʌpˈdeɪt/', pos: 'verb', col: 'technology', diff: 'A2', ex: 'Remember to update your app.', exRu: 'Не забудь обновить приложение.', forms: 'update — updated — updated', syn: 'upgrade' },
+      { id: 'w45', word: 'password', tr: 'пароль', ipa: '/ˈpɑːswɜːrd/', pos: 'noun', col: 'technology', diff: 'A1', ex: 'Use a strong password.', exRu: 'Используй надёжный пароль.', syn: 'passcode' },
+      { id: 'w46', word: 'network', tr: 'сеть', ipa: '/ˈnetwɜːrk/', pos: 'noun', col: 'technology', diff: 'B1', ex: 'The office network is very fast.', exRu: 'Офисная сеть очень быстрая.', syn: 'system' },
+      { id: 'w47', word: 'reliable', tr: 'надёжный', ipa: '/rɪˈlaɪəbəl/', pos: 'adjective', col: 'technology', diff: 'B1', ex: 'We need a reliable internet connection.', exRu: 'Нам нужно надёжное интернет-соединение.', syn: 'dependable' },
+      { id: 'w48', word: 'search', tr: 'искать', ipa: '/sɜːrtʃ/', pos: 'verb', col: 'technology', diff: 'A1', ex: 'You can search for any word here.', exRu: 'Ты можешь найти здесь любое слово.', forms: 'search — searched — searched', syn: 'look up' },
+      // Education (6)
+      { id: 'w49', word: 'knowledge', tr: 'знание', ipa: '/ˈnɒlɪdʒ/', pos: 'noun', col: 'education', diff: 'B1', ex: 'Practice turns knowledge into skill.', exRu: 'Практика превращает знания в навык.', syn: 'understanding' },
+      { id: 'w50', word: 'learn', tr: 'учить, изучать', ipa: '/lɜːrn/', pos: 'verb', col: 'education', diff: 'A1', ex: 'I learn ten new words every day.', exRu: 'Я учу десять новых слов каждый день.', forms: 'learn — learned/learnt — learned/learnt', syn: 'study' },
+      { id: 'w51', word: 'grammar', tr: 'грамматика', ipa: '/ˈɡræmər/', pos: 'noun', col: 'education', diff: 'A1', ex: 'Clear grammar helps you speak accurately.', exRu: 'Понятная грамматика помогает говорить точно.', syn: 'syntax' },
+      { id: 'w52', word: 'explain', tr: 'объяснять', ipa: '/ɪkˈspleɪn/', pos: 'verb', col: 'education', diff: 'A2', ex: 'Could you explain this rule again?', exRu: 'Не могли бы вы объяснить это правило ещё раз?', forms: 'explain — explained — explained', syn: 'clarify' },
+      { id: 'w53', word: 'every', tr: 'каждый', ipa: '/ˈevri/', pos: 'determiner', col: 'education', diff: 'A1', ex: 'Every lesson builds your confidence.', exRu: 'Каждый урок укрепляет твою уверенность.', syn: 'each' },
+      { id: 'w54', word: 'the', tr: 'определённый артикль', ipa: '/ðə/', pos: 'article', col: 'education', diff: 'A1', ex: 'The book on the desk is mine.', exRu: 'Книга на столе — моя.', syn: '' },
+      // Shopping (6)
+      { id: 'w55', word: 'price', tr: 'цена', ipa: '/praɪs/', pos: 'noun', col: 'shopping', diff: 'A1', ex: 'The price includes delivery.', exRu: 'Цена включает доставку.', syn: 'cost' },
+      { id: 'w56', word: 'buy', tr: 'покупать', ipa: '/baɪ/', pos: 'verb', col: 'shopping', diff: 'A1', ex: 'I want to buy a warm jacket.', exRu: 'Я хочу купить тёплую куртку.', forms: 'buy — bought — bought', syn: 'purchase' },
+      { id: 'w57', word: 'discount', tr: 'скидка', ipa: '/ˈdɪskaʊnt/', pos: 'noun', col: 'shopping', diff: 'A2', ex: 'There is a 20% discount today.', exRu: 'Сегодня действует скидка 20%.', syn: 'sale' },
+      { id: 'w58', word: 'receipt', tr: 'чек', ipa: '/rɪˈsiːt/', pos: 'noun', col: 'shopping', diff: 'A2', ex: 'Please keep your receipt.', exRu: 'Пожалуйста, сохраните чек.', syn: 'bill' },
+      { id: 'w59', word: 'choose', tr: 'выбирать', ipa: '/tʃuːz/', pos: 'verb', col: 'shopping', diff: 'A2', ex: 'Take your time to choose.', exRu: 'Не торопись с выбором.', forms: 'choose — chose — chosen', syn: 'select' },
+      { id: 'w60', word: 'expensive', tr: 'дорогой', ipa: '/ɪkˈspensɪv/', pos: 'adjective', col: 'shopping', diff: 'A1', ex: 'That watch is too expensive.', exRu: 'Те часы слишком дорогие.', syn: 'costly' }
+    ];
+
+    const POS_MODULES = [
+      {
+        id: 'noun', title: 'Nouns — Существительные', short: 'Nouns', color: 'noun',
+        what: 'Называют людей, предметы, места, идеи и явления (book, teacher, freedom).',
+        position: 'Подлежащее (перед глаголом) или дополнение (после глагола/предлога).',
+        rules: ['Исчисляемые (a book / two books) и неисчисляемые (water, information).', 'Множественное число: +s/es (box → boxes), исключения: child → children, person → people.', 'Владение передаётся через ’s (Anna’s car).'],
+        miniCheck: { q: 'Какое слово является неисчисляемым существительным?', opts: ['apple', 'information', 'chair'], ans: 1, exp: 'Information не имеет формы множественного числа и не используется с артиклем a/an.' },
+        examples: [
+          { ru: 'Мой друг читает интересную книгу.', tokens: [{ w: 'My', p: 'determiner', r: 'Притяжательный определитель' }, { w: 'friend', p: 'noun', r: 'Подлежащее (кто?)' }, { w: 'reads', p: 'verb', r: 'Сказуемое (действие)' }, { w: 'an', p: 'article', r: 'Неопределённый артикль' }, { w: 'interesting', p: 'adjective', r: 'Описывает существительное' }, { w: 'book', p: 'noun', r: 'Прямое дополнение (что?)' }] },
+          { ru: 'Кофе даёт энергию утром.', tokens: [{ w: 'Coffee', p: 'noun', r: 'Неисчисляемое подлежащее' }, { w: 'gives', p: 'verb', r: 'Глагол' }, { w: 'energy', p: 'noun', r: 'Абстрактное дополнение' }, { w: 'in', p: 'preposition', r: 'Предлог времени' }, { w: 'the', p: 'article', r: 'Определённый артикль' }, { w: 'morning', p: 'noun', r: 'Обстоятельство времени' }] }
+        ],
+        compare: { title: 'Noun vs Pronoun', rows: [['Называет предмет напрямую', 'Заменяет существительное, чтобы не повторяться'], ['Maria works here.', 'She works here.']] },
+        quiz: [
+          { type: 'mc', q: 'Выберите правильную форму множественного числа: child → ?', opts: ['childs', 'children', 'childrens'], ans: 'children', rule: 'Неправильное множественное число' },
+          { type: 'mc', q: 'Найдите существительное в предложении: "She speaks clearly about freedom."', opts: ['speaks', 'clearly', 'freedom'], ans: 'freedom', rule: 'Абстрактное существительное' },
+          { type: 'fill', q: 'Заполните пропуск (множ. число от box): Two ___ are on the table.', ans: 'boxes', rule: 'После -x добавляется -es' },
+          { type: 'mc', q: 'Какой вариант грамматически верный?', opts: ['an advice', 'some advice', 'many advices'], ans: 'some advice', rule: 'Advice — неисчисляемое существительное' }
+        ]
+      },
+      {
+        id: 'pronoun', title: 'Pronouns — Местоимения', short: 'Pronouns', color: 'pronoun',
+        what: 'Заменяют существительные, чтобы речь была естественной (I, she, them, myself).',
+        position: 'Личные (I, he) — до глагола; объектные (me, him) — после глагола/предлога.',
+        rules: ['Subject: I, you, he, she, it, we, they.', 'Object: me, you, him, her, it, us, them.', 'Возвратные: myself, yourself, themselves (когда действие направлено на себя).'],
+        miniCheck: { q: 'Выберите правильное объектное местоимение: "Call ___ later."', opts: ['I', 'me', 'my'], ans: 1, exp: 'После глагола требуется объектное местоимение me.' },
+        examples: [
+          { ru: 'Она помогла нам вчера.', tokens: [{ w: 'She', p: 'pronoun', r: 'Личное местоимение (Subject)' }, { w: 'helped', p: 'verb', r: 'Глагол в Past Simple' }, { w: 'us', p: 'pronoun', r: 'Объектное местоимение (кого?)' }, { w: 'yesterday', p: 'adverb', r: 'Наречие времени' }] }
+        ],
+        compare: { title: 'Subject vs Object Pronoun', rows: [['До глагола (кто делает)', 'После глагола/предлога (над кем)'], ['He knows her.', 'She knows him.']] },
+        quiz: [
+          { type: 'mc', q: 'This gift is for ___.', opts: ['she', 'her', 'hers'], ans: 'her', rule: 'После предлога for используется объектное местоимение' },
+          { type: 'mc', q: '___ are going to the cinema.', opts: ['Us', 'We', 'Our'], ans: 'We', rule: 'В роли подлежащего нужно We' },
+          { type: 'fill', q: 'Заполните пропуск: He cut ___ while cooking.', ans: 'himself', rule: 'Возвратное местоимение для he' },
+          { type: 'mc', q: 'That laptop is ___.', opts: ['my', 'mine', 'me'], ans: 'mine', rule: 'Абсолютная форма притяжательного местоимения' }
+        ]
+      },
+      {
+        id: 'verb', title: 'Verbs — Глаголы', short: 'Verbs', color: 'verb',
+        what: 'Выражают действие (run, build) или состояние (be, know, feel). Ядро любого предложения.',
+        position: 'Сразу после подлежащего (Subject + Verb).',
+        rules: ['В Present Simple с he/she/it добавляется -s/-es (she works).', 'Вспомогательные глаголы (do, be, have) строят вопросы и отрицания.', 'Неправильные глаголы имеют 3 формы: go — went — gone.'],
+        miniCheck: { q: 'Какой глагол вспомогательный в "Do you like tea?"', opts: ['Do', 'you', 'like'], ans: 0, exp: 'Do помогает построить вопрос в Present Simple.' },
+        examples: [
+          { ru: 'Они строят новый мост.', tokens: [{ w: 'They', p: 'pronoun', r: 'Подлежащее' }, { w: 'are', p: 'verb', r: 'Вспомогательный глагол' }, { w: 'building', p: 'verb', r: 'Смысловой глагол (действие)' }, { w: 'a', p: 'article', r: 'Артикль' }, { w: 'new', p: 'adjective', r: 'Прилагательное' }, { w: 'bridge', p: 'noun', r: 'Дополнение' }] }
+        ],
+        compare: { title: 'Main Verb vs Auxiliary Verb', rows: [['Несёт главный смысл (work, eat)', 'Помогает образовать время/вопрос (do, have, be)'], ['She works hard.', 'Does she work hard?']] },
+        quiz: [
+          { type: 'mc', q: 'She ___ to work by bus every day.', opts: ['go', 'goes', 'going'], ans: 'goes', rule: '3-е лицо ед. ч. в Present Simple' },
+          { type: 'fill', q: 'Напишите 2-ю форму глагола go: Yesterday I ___ home early.', ans: 'went', rule: 'Неправильный глагол go — went — gone' },
+          { type: 'mc', q: '___ you finish the report yesterday?', opts: ['Do', 'Did', 'Were'], ans: 'Did', rule: 'Вопрос в Past Simple со смысловым глаголом' },
+          { type: 'mc', q: 'Какой глагол выражает состояние (stative verb)?', opts: ['run', 'know', 'jump'], ans: 'know', rule: 'Know — глагол состояния' }
+        ]
+      },
+      {
+        id: 'adjective', title: 'Adjectives — Прилагательные', short: 'Adjectives', color: 'adjective',
+        what: 'Описывают качества существительных (какой? — fast, bright, comfortable).',
+        position: 'Перед существительным (a fast car) или после глагола-связки to be (The car is fast).',
+        rules: ['Не меняются по числам: a red apple / two red apples.', 'Сравнительная степень: taller / more interesting.', 'Превосходная степень: the tallest / the most interesting.'],
+        miniCheck: { q: 'Выберите правильный вариант:', opts: ['She has a car fast.', 'She has a fast car.', 'She has fasts cars.'], ans: 1, exp: 'Прилагательное ставится перед существительным и не принимает -s.' },
+        examples: [
+          { ru: 'Погода сегодня очень тёплая.', tokens: [{ w: 'The', p: 'article', r: 'Артикль' }, { w: 'weather', p: 'noun', r: 'Подлежащее' }, { w: 'is', p: 'verb', r: 'Глагол-связка' }, { w: 'very', p: 'adverb', r: 'Усилитель' }, { w: 'warm', p: 'adjective', r: 'Описывает weather' }, { w: 'today', p: 'adverb', r: 'Наречие времени' }] }
+        ],
+        compare: { title: 'Adjective vs Adverb', rows: [['Описывает существительное (какой?)', 'Описывает глагол (как?)'], ['She is a careful driver.', 'She drives carefully.']] },
+        quiz: [
+          { type: 'mc', q: 'This book is ___ than the movie.', opts: ['interesting', 'more interesting', 'most interesting'], ans: 'more interesting', rule: 'Сравнительная степень длинного прилагательного' },
+          { type: 'mc', q: 'He is a ___ speaker.', opts: ['fluent', 'fluently', 'fluency'], ans: 'fluent', rule: 'Перед существительным нужно прилагательное' },
+          { type: 'fill', q: 'Превосходная степень от good: This is the ___ day ever.', ans: 'best', rule: 'Исключение: good — better — best' },
+          { type: 'mc', q: 'The soup tastes ___.', opts: ['great', 'greatly', 'greatness'], ans: 'great', rule: 'После глаголов восприятия (taste, look, feel) ставится прилагательное' }
+        ]
+      },
+      {
+        id: 'adverb', title: 'Adverbs — Наречия', short: 'Adverbs', color: 'adverb',
+        what: 'Описывают как, когда, где или как часто происходит действие (quickly, always, here).',
+        position: 'Наречия частоты (always, usually) — перед основным глаголом, но после to be.',
+        rules: ['Часто образуются добавлением -ly к прилагательному (slow → slowly).', 'Исключения: good → well, fast → fast, hard → hard.', 'Усиливают прилагательные: very good, really fast.'],
+        miniCheck: { q: 'Где правильно стоит наречие частоты?', opts: ['I drink always tea.', 'I always drink tea.', 'Always I drink tea.'], ans: 1, exp: 'Наречие частоты ставится перед смысловым глаголом.' },
+        examples: [
+          { ru: 'Он всегда говорит спокойно.', tokens: [{ w: 'He', p: 'pronoun', r: 'Подлежащее' }, { w: 'always', p: 'adverb', r: 'Наречие частоты' }, { w: 'speaks', p: 'verb', r: 'Глагол' }, { w: 'calmly', p: 'adverb', r: 'Наречие образа действия (как?)' }] }
+        ],
+        compare: { title: 'Good vs Well', rows: [['Good — прилагательное (какой?)', 'Well — наречие (как?)'], ['She is a good singer.', 'She sings well.']] },
+        quiz: [
+          { type: 'mc', q: 'She plays the piano very ___.', opts: ['good', 'well', 'goodly'], ans: 'well', rule: 'Описывает глагол plays → наречие well' },
+          { type: 'mc', q: 'He runs very ___.', opts: ['fast', 'fastly', 'fasterly'], ans: 'fast', rule: 'Fast не принимает -ly' },
+          { type: 'fill', q: 'Образуйте наречие от careful: Please drive ___.', ans: 'carefully', rule: 'Прилагательное + ly' },
+          { type: 'mc', q: 'Выберите правильный порядок слов:', opts: ['She is late never.', 'She is never late.', 'She never is late.'], ans: 'She is never late.', rule: 'Наречие частоты ставится после to be' }
+        ]
+      },
+      {
+        id: 'preposition', title: 'Prepositions — Предлоги', short: 'Prepositions', color: 'preposition',
+        what: 'Показывают связь по времени, месту и направлению (in, on, at, to, for, with).',
+        position: 'Перед существительным или местоимением (in the box, at 5 pm).',
+        rules: ['Время: at (точное время: at 7 pm), on (дни: on Monday), in (месяцы/годы: in May).', 'Место: at (точка: at home), on (поверхность: on the desk), in (внутри: in the room).'],
+        miniCheck: { q: 'Какой предлог нужен с днями недели?', opts: ['in Monday', 'on Monday', 'at Monday'], ans: 1, exp: 'С днями недели и датами используется on.' },
+        examples: [
+          { ru: 'Встреча начинается в 9 утра в понедельник.', tokens: [{ w: 'The', p: 'article', r: 'Артикль' }, { w: 'meeting', p: 'noun', r: 'Подлежащее' }, { w: 'starts', p: 'verb', r: 'Глагол' }, { w: 'at', p: 'preposition', r: 'Предлог точного времени' }, { w: '9 am', p: 'noun', r: 'Время' }, { w: 'on', p: 'preposition', r: 'Предлог дня недели' }, { w: 'Monday', p: 'noun', r: 'День недели' }] }
+        ],
+        compare: { title: 'In vs On vs At (Время)', rows: [['in 2026 / in July (период)', 'on Friday (день) / at 6:30 (час)']] },
+        quiz: [
+          { type: 'mc', q: 'My birthday is ___ October.', opts: ['at', 'on', 'in'], ans: 'in', rule: 'С месяцами используется in' },
+          { type: 'mc', q: 'The keys are ___ the table.', opts: ['in', 'on', 'at'], ans: 'on', rule: 'На поверхности → on' },
+          { type: 'fill', q: 'Заполните пропуск: I wake up ___ 7 o’clock.', ans: 'at', rule: 'Точное время → at' },
+          { type: 'mc', q: 'I am interested ___ music.', opts: ['on', 'at', 'in'], ans: 'in', rule: 'Устойчивое сочетание interested in' }
+        ]
+      },
+      {
+        id: 'conjunction', title: 'Conjunctions — Союзы', short: 'Conjunctions', color: 'conjunction',
+        what: 'Соединяют слова, фразы и части сложного предложения (and, but, or, because, although).',
+        position: 'Между частями предложения или в начале придаточного.',
+        rules: ['Сочинительные (FANBOYS): for, and, nor, but, or, yet, so.', 'Подчинительные: because (причина), although (уступка), if (условие), when (время).'],
+        miniCheck: { q: 'Какой союз выражает противопоставление?', opts: ['and', 'but', 'so'], ans: 1, exp: 'But (но) противопоставляет две идеи.' },
+        examples: [
+          { ru: 'Я устал, но закончил проект.', tokens: [{ w: 'I', p: 'pronoun', r: 'Подлежащее' }, { w: 'was', p: 'verb', r: 'Глагол' }, { w: 'tired', p: 'adjective', r: 'Состояние' }, { w: 'but', p: 'conjunction', r: 'Союз противопоставления' }, { w: 'finished', p: 'verb', r: 'Глагол' }, { w: 'the', p: 'article', r: 'Артикль' }, { w: 'project', p: 'noun', r: 'Дополнение' }] }
+        ],
+        compare: { title: 'Because vs So', rows: [['Because вводит причину', 'So вводит следствие'], ['I stayed home because it rained.', 'It rained, so I stayed home.']] },
+        quiz: [
+          { type: 'mc', q: 'It was cold, ___ I wore a coat.', opts: ['because', 'so', 'but'], ans: 'so', rule: 'So вводит результат/следствие' },
+          { type: 'mc', q: '___ it was raining, we went for a walk.', opts: ['Although', 'Because', 'So'], ans: 'Although', rule: 'Although = хотя (уступка)' },
+          { type: 'fill', q: 'Заполните пропуск: Do you want tea ___ coffee?', ans: 'or', rule: 'Выбор между вариантами' },
+          { type: 'mc', q: 'We didn’t go out ___ it was too late.', opts: ['so', 'because', 'or'], ans: 'because', rule: 'Причина действия' }
+        ]
+      },
+      {
+        id: 'article', title: 'Articles — Артикли', short: 'Articles', color: 'article',
+        what: 'Указывают, говорим ли мы о любом предмете (a/an) или о конкретном (the).',
+        position: 'Всегда перед существительным (или перед его прилагательным: a big house).',
+        rules: ['a — перед согласным звуком (a university), an — перед гласным звуком (an hour).', 'the — когда предмет конкретный, единственный или уже упоминался.', 'Нулевой артикль — для общих понятий во множественном числе (I like dogs).'],
+        miniCheck: { q: 'Выберите правильный артикль: "___ honest person"', opts: ['a', 'an', 'the'], ans: 1, exp: 'В слове honest буква h не читается — начинается с гласного звука.' },
+        examples: [
+          { ru: 'Я видел собаку. Собака была дружелюбной.', tokens: [{ w: 'I', p: 'pronoun', r: 'Подлежащее' }, { w: 'saw', p: 'verb', r: 'Глагол' }, { w: 'a', p: 'article', r: 'Первое упоминание' }, { w: 'dog.', p: 'noun', r: 'Дополнение' }, { w: 'The', p: 'article', r: 'Уже известная собака' }, { w: 'dog', p: 'noun', r: 'Подлежащее' }, { w: 'was', p: 'verb', r: 'Глагол' }, { w: 'friendly', p: 'adjective', r: 'Прилагательное' }] }
+        ],
+        compare: { title: 'A/An vs The', rows: [['Любой один предмет впервые', 'Конкретный предмет, понятный обоим'], ['Give me a pen.', 'Give me the pen on your desk.']] },
+        quiz: [
+          { type: 'mc', q: 'She wants to buy ___ umbrella.', opts: ['a', 'an', 'the'], ans: 'an', rule: 'Перед гласным звуком ставится an' },
+          { type: 'mc', q: '___ sun rises in the east.', opts: ['A', 'An', 'The'], ans: 'The', rule: 'Уникальный объект → the' },
+          { type: 'fill', q: 'Заполните пропуск: He is ___ engineer.', ans: 'an', rule: 'Профессия с гласного звука' },
+          { type: 'mc', q: 'I love ___ coffee.', opts: ['a', 'the', '— (без артикля)'], ans: '— (без артикля)', rule: 'Общее неисчисляемое понятие' }
+        ]
+      },
+      {
+        id: 'interjection', title: 'Interjections — Междометия', short: 'Interjections', color: 'interjection',
+        what: 'Выражают мгновенные эмоции и реакции (Wow!, Oops!, Hey!, Ouch!).',
+        position: 'Обычно в начале предложения, отделяются запятой или восклицательным знаком.',
+        rules: ['Грамматически не связаны с остальными словами предложения.', 'Используются в живой разговорной речи, редко в официальных текстах.'],
+        miniCheck: { q: 'Какое междометие выражает небольшую ошибку?', opts: ['Bravo!', 'Oops!', 'Hooray!'], ans: 1, exp: 'Oops! используется при случайной оплошности.' },
+        examples: [
+          { ru: 'Ого, ты отлично сдал тест!', tokens: [{ w: 'Wow!', p: 'interjection', r: 'Восхищение' }, { w: 'You', p: 'pronoun', r: 'Подлежащее' }, { w: 'passed', p: 'verb', r: 'Глагол' }, { w: 'the', p: 'article', r: 'Артикль' }, { w: 'test', p: 'noun', r: 'Дополнение' }, { w: 'easily', p: 'adverb', r: 'Наречие' }] }
+        ],
+        compare: { title: 'Interjection vs Adverb', rows: [['Передаёт эмоцию отдельно от структуры', 'Изменяет глагол внутри структуры'], ['Oh, I forgot!', 'I completely forgot.']] },
+        quiz: [
+          { type: 'mc', q: '___! That hurt my foot!', opts: ['Ouch', 'Wow', 'Yay'], ans: 'Ouch', rule: 'Реакция на боль' },
+          { type: 'mc', q: '___, I dropped my phone.', opts: ['Oops', 'Bravo', 'Hello'], ans: 'Oops', rule: 'Случайная ошибка' },
+          { type: 'mc', q: '___! We won the match!', opts: ['Hooray', 'Alas', 'Hmm'], ans: 'Hooray', rule: 'Радость и победа' },
+          { type: 'mc', q: 'Какой знак чаще всего ставится после сильного междометия?', opts: ['Точка с запятой', 'Восклицательный знак', 'Двоеточие'], ans: 'Восклицательный знак', rule: 'Эмоциональное выделение' }
+        ]
+      },
+      {
+        id: 'determiner', title: 'Determiners — Определители', short: 'Determiners', color: 'determiner',
+        what: 'Уточняют существительное: чьё оно, какое именно или сколько его (this, my, some, every).',
+        position: 'В самом начале именной группы, перед прилагательными и существительным.',
+        rules: ['Указательные: this/that (ед. ч.), these/those (мн. ч.).', 'Притяжательные: my, your, his, her, our, their.', 'Количественные: some, any, many, much, every.'],
+        miniCheck: { q: 'Выберите правильный определитель: "___ books are mine."', opts: ['This', 'These', 'That'], ans: 1, exp: 'Books во множественном числе → these.' },
+        examples: [
+          { ru: 'Каждый студент получил свой сертификат.', tokens: [{ w: 'Every', p: 'determiner', r: 'Количественный определитель' }, { w: 'student', p: 'noun', r: 'Подлежащее' }, { w: 'got', p: 'verb', r: 'Глагол' }, { w: 'their', p: 'determiner', r: 'Притяжательный определитель' }, { w: 'certificate', p: 'noun', r: 'Дополнение' }] }
+        ],
+        compare: { title: 'Article vs Determiner', rows: [['Артикли (a/an/the) — частный вид определителей', 'Определители шире: my, this, some, every'], ['the book', 'my book / this book / every book']] },
+        quiz: [
+          { type: 'mc', q: 'How ___ time do we have?', opts: ['many', 'much', 'few'], ans: 'much', rule: 'Time — неисчисляемое → much' },
+          { type: 'mc', q: 'I don’t have ___ questions.', opts: ['some', 'any', 'a'], ans: 'any', rule: 'В отрицании используется any' },
+          { type: 'fill', q: 'Заполните пропуск (эти): ___ apples are fresh.', ans: 'these', rule: 'Близкие предметы во мн. ч.' },
+          { type: 'mc', q: 'Можно ли поставить артикль и притяжательный определитель вместе ("the my book")?', opts: ['Да', 'Нет'], ans: 'Нет', rule: 'Определители не дублируют друг друга перед одним существительным' }
+        ]
+      }
+    ];
+
+    const BUILDER_DATA = {
+      patterns: [
+        { code: 'S + V', name: 'Subject + Verb', ex: 'Birds fly.', ru: 'Птицы летают.', note: 'Минимальное полное предложение.' },
+        { code: 'S + V + O', name: 'Subject + Verb + Object', ex: 'She reads books.', ru: 'Она читает книги.', note: 'Самый частый порядок слов в английском.' },
+        { code: 'S + V + C', name: 'Subject + Verb + Complement', ex: 'The coffee is hot.', ru: 'Кофе горячий.', note: 'После глагола-связки (be, feel, look) идёт характеристика.' },
+        { code: 'S + V + IO + DO', name: 'Indirect + Direct Object', ex: 'He gave me a key.', ru: 'Он дал мне ключ.', note: 'Сначала «кому», потом «что».' },
+        { code: 'S + V + O + C', name: 'Object + Complement', ex: 'Music makes me happy.', ru: 'Музыка делает меня счастливым.', note: 'Дополнение + его новое состояние.' }
+      ],
+      ordering: [
+        { id: 'bo1', ru: 'Я буду работать завтра.', tokens: ['tomorrow', 'I', 'will', 'work'], ans: 'I will work tomorrow', exp: 'Порядок: Subject (I) + Aux (will) + Verb (work) + Time (tomorrow).' },
+        { id: 'bo2', ru: 'Она обычно пьёт кофе утром.', tokens: ['coffee', 'She', 'drinks', 'usually', 'in the morning'], ans: 'She usually drinks coffee in the morning', exp: 'Наречие частоты usually ставится перед смысловым глаголом drinks.' },
+        { id: 'bo3', ru: 'Почему ты опоздал вчера?', tokens: ['late', 'Why', 'you', 'were', 'yesterday'], ans: 'Why were you late yesterday', exp: 'В вопросе с to be: Вопросительное слово + were + подлежащее + остальное.' },
+        { id: 'bo4', ru: 'Он дал мне интересную книгу.', tokens: ['book', 'He', 'me', 'gave', 'an interesting'], ans: 'He gave me an interesting book', exp: 'Схема S + V + IO (me) + DO (an interesting book).' },
+        { id: 'bo5', ru: 'Мы не ходили в кино вчера.', tokens: ['go', 'We', 'did not', 'to the cinema', 'yesterday'], ans: 'We did not go to the cinema yesterday', exp: 'Отрицание в Past Simple: Subject + did not + V1.' },
+        { id: 'bo6', ru: 'Музыка делает меня счастливым.', tokens: ['happy', 'Music', 'me', 'makes'], ans: 'Music makes me happy', exp: 'Схема S + V + O + C.' }
+      ],
+      translations: [
+        { id: 'bt1', ru: 'Я обычно пью кофе утром.', answers: ['I usually drink coffee in the morning', 'Usually I drink coffee in the morning'], hint: 'Subject + usually + drink + coffee + in the morning.' },
+        { id: 'bt2', ru: 'Она работает в офисе каждый день.', answers: ['She works in an office every day', 'She works in the office every day', 'She works at the office every day'], hint: 'Не забудьте окончание -s у глагола works.' },
+        { id: 'bt3', ru: 'Мы ходили в парк вчера.', answers: ['We went to the park yesterday', 'Yesterday we went to the park'], hint: 'Past Simple от go — went.' },
+        { id: 'bt4', ru: 'Ты говоришь по-английски?', answers: ['Do you speak English'], hint: 'Вопрос в Present Simple начинается с Do.' }
+      ],
+      analysis: [
+        {
+          id: 'ba1', sentence: 'She reads an interesting book every evening.', ru: 'Она читает интересную книгу каждый вечер.',
+          tokens: [
+            { w: 'She', tr: 'Она', pos: 'pronoun', role: 'Subject (подлежащее)' },
+            { w: 'reads', tr: 'читает', pos: 'verb', role: 'Predicate (сказуемое, Present Simple)' },
+            { w: 'an', tr: 'артикль', pos: 'article', role: 'Неопределённый артикль перед гласным звуком' },
+            { w: 'interesting', tr: 'интересную', pos: 'adjective', role: 'Modifier (определение к book)' },
+            { w: 'book', tr: 'книгу', pos: 'noun', role: 'Direct Object (прямое дополнение)' },
+            { w: 'every evening.', tr: 'каждый вечер', pos: 'adverb', role: 'Time Expression (обстоятельство времени)' }
+          ]
+        },
+        {
+          id: 'ba2', sentence: 'They gave us a clear plan yesterday.', ru: 'Они дали нам чёткий план вчера.',
+          tokens: [
+            { w: 'They', tr: 'Они', pos: 'pronoun', role: 'Subject (подлежащее)' },
+            { w: 'gave', tr: 'дали', pos: 'verb', role: 'Predicate (Past Simple от give)' },
+            { w: 'us', tr: 'нам', pos: 'pronoun', role: 'Indirect Object (кому?)' },
+            { w: 'a', tr: 'артикль', pos: 'article', role: 'Неопределённый артикль' },
+            { w: 'clear', tr: 'чёткий', pos: 'adjective', role: 'Modifier (описание plan)' },
+            { w: 'plan', tr: 'план', pos: 'noun', role: 'Direct Object (что?)' },
+            { w: 'yesterday.', tr: 'вчера', pos: 'adverb', role: 'Time Expression' }
+          ]
+        }
+      ],
+      errors: [
+        { id: 'be1', bad: 'She go to school every day.', fix: 'She goes to school every day.', rule: 'С he/she/it в Present Simple глагол получает -s/-es.' },
+        { id: 'be2', bad: 'I did not went to work yesterday.', fix: 'I did not go to work yesterday.', rule: 'После did not всегда используется начальная форма глагола (V1).' },
+        { id: 'be3', bad: 'He is a teacher good.', fix: 'He is a good teacher.', rule: 'Прилагательное ставится перед существительным.' },
+        { id: 'be4', bad: 'Where you live?', fix: 'Where do you live?', rule: 'В вопросе Present Simple нужен вспомогательный глагол do.' }
+      ],
+      freePrompts: [
+        { id: 'bf1', ru: 'Расскажи в 2–3 предложениях, что ты обычно делаешь после работы или учёбы.', hints: ['usually', 'after', 'then', 'evening'] },
+        { id: 'bf2', ru: 'Опиши свою последнюю поездку или выходные (используй прошедшее время).', hints: ['yesterday', 'went', 'was', 'enjoyed'] }
+      ]
+    };
+
+    const GRAMMAR_TOPICS = [
+      // 12 Tenses
+      { id: 'present-simple', cat: 'tense', level: 'A1', title: 'Present Simple', ru: 'Настоящее простое', use: 'Регулярные действия, привычки, факты и расписания.', posLink: 'verb', aff: 'S + V1 (+s/es)', neg: 'S + do/does not + V1', q: 'Do/Does + S + V1?', markers: 'always, usually, often, every day', ex: 'She drinks green tea every morning.', exRu: 'Она пьёт зелёный чай каждое утро.', quiz: [{ q: 'He ___ in Berlin.', opts: ['live', 'lives', 'living'], ans: 'lives' }, { q: '___ they work on Sundays?', opts: ['Do', 'Does', 'Are'], ans: 'Do' }, { q: 'Water ___ at 100°C.', opts: ['boil', 'boils', 'is boiling'], ans: 'boils' }] },
+      { id: 'present-continuous', cat: 'tense', level: 'A1', title: 'Present Continuous', ru: 'Настоящее длительное', use: 'Действия прямо сейчас, временные ситуации, личные планы.', posLink: 'verb', aff: 'S + am/is/are + V-ing', neg: 'S + am/is/are not + V-ing', q: 'Am/Is/Are + S + V-ing?', markers: 'now, right now, at the moment, today', ex: 'I am learning English right now.', exRu: 'Я учу английский прямо сейчас.', quiz: [{ q: 'Look! It ___ outside.', opts: ['rains', 'is raining', 'rain'], ans: 'is raining' }, { q: 'We ___ dinner at the moment.', opts: ['are having', 'have', 'had'], ans: 'are having' }, { q: '___ she working today?', opts: ['Does', 'Is', 'Are'], ans: 'Is' }] },
+      { id: 'present-perfect', cat: 'tense', level: 'B1', title: 'Present Perfect', ru: 'Настоящее совершённое', use: 'Опыт в жизни, результат к настоящему моменту, незавершённый период.', posLink: 'verb', aff: 'S + have/has + V3', neg: 'S + have/has not + V3', q: 'Have/Has + S + V3?', markers: 'already, yet, just, ever, never, since, for', ex: 'I have already finished the task.', exRu: 'Я уже закончил задание.', quiz: [{ q: 'She ___ never been to Japan.', opts: ['have', 'has', 'did'], ans: 'has' }, { q: 'Have you ___ my keys?', opts: ['see', 'saw', 'seen'], ans: 'seen' }, { q: 'We have lived here ___ 2022.', opts: ['for', 'since', 'from'], ans: 'since' }] },
+      { id: 'present-perfect-cont', cat: 'tense', level: 'B2', title: 'Present Perfect Continuous', ru: 'Настоящее совершённо-длительное', use: 'Действие началось в прошлом и длится до сих пор (акцент на длительности).', posLink: 'verb', aff: 'S + have/has been + V-ing', neg: 'S + have/has not been + V-ing', q: 'Have/Has + S + been + V-ing?', markers: 'for two hours, since morning, all day', ex: 'I have been studying for two hours.', exRu: 'Я занимаюсь уже два часа.', quiz: [{ q: 'It ___ raining since morning.', opts: ['has been', 'have been', 'is'], ans: 'has been' }, { q: 'How long have you been ___?', opts: ['wait', 'waited', 'waiting'], ans: 'waiting' }, { q: 'She is tired because she ___ running.', opts: ['has been', 'was', 'is'], ans: 'has been' }] },
+      { id: 'past-simple', cat: 'tense', level: 'A1', title: 'Past Simple', ru: 'Прошедшее простое', use: 'Завершённые действия в прошлом с понятным временем.', posLink: 'verb', aff: 'S + V2 / V-ed', neg: 'S + did not + V1', q: 'Did + S + V1?', markers: 'yesterday, last week, ago, in 2020', ex: 'We visited Rome last summer.', exRu: 'Мы посетили Рим прошлым летом.', quiz: [{ q: 'I ___ a great movie yesterday.', opts: ['see', 'saw', 'seen'], ans: 'saw' }, { q: 'She didn’t ___ to the party.', opts: ['go', 'went', 'gone'], ans: 'go' }, { q: 'Did you ___ him?', opts: ['call', 'called', 'calling'], ans: 'call' }] },
+      { id: 'past-continuous', cat: 'tense', level: 'A2', title: 'Past Continuous', ru: 'Прошедшее длительное', use: 'Процесс в конкретный момент прошлого или фон для другого действия.', posLink: 'verb', aff: 'S + was/were + V-ing', neg: 'S + was/were not + V-ing', q: 'Was/Were + S + V-ing?', markers: 'at 5 pm yesterday, while, when', ex: 'I was reading when you called.', exRu: 'Я читал, когда ты позвонил.', quiz: [{ q: 'They ___ sleeping at midnight.', opts: ['was', 'were', 'are'], ans: 'were' }, { q: 'While I was cooking, the phone ___.', opts: ['ring', 'rang', 'ringing'], ans: 'rang' }, { q: 'What ___ you doing at 8 pm?', opts: ['was', 'were', 'did'], ans: 'were' }] },
+      { id: 'past-perfect', cat: 'tense', level: 'B1', title: 'Past Perfect', ru: 'Предпрошедшее', use: 'Действие, которое завершилось раньше другого события в прошлом.', posLink: 'verb', aff: 'S + had + V3', neg: 'S + had not + V3', q: 'Had + S + V3?', markers: 'before, by the time, already (in past)', ex: 'The train had left before we arrived.', exRu: 'Поезд ушёл до того, как мы приехали.', quiz: [{ q: 'She ___ already eaten when I arrived.', opts: ['has', 'had', 'was'], ans: 'had' }, { q: 'By 9 pm, they had ___ the work.', opts: ['finish', 'finished', 'finishing'], ans: 'finished' }, { q: 'I realized I had ___ my wallet.', opts: ['lose', 'lost', 'losing'], ans: 'lost' }] },
+      { id: 'past-perfect-cont', cat: 'tense', level: 'B2', title: 'Past Perfect Continuous', ru: 'Предпрошедшее длительное', use: 'Длительный процесс до определённого момента в прошлом.', posLink: 'verb', aff: 'S + had been + V-ing', neg: 'S + had not been + V-ing', q: 'Had + S + been + V-ing?', markers: 'for an hour before, all day until', ex: 'He had been waiting for an hour before she came.', exRu: 'Он ждал целый час, прежде чем она пришла.', quiz: [{ q: 'They ___ working for hours before the break.', opts: ['had been', 'have been', 'were'], ans: 'had been' }, { q: 'The ground was wet because it had been ___.', opts: ['rain', 'rained', 'raining'], ans: 'raining' }, { q: 'Had you been ___ long?', opts: ['wait', 'waiting', 'waited'], ans: 'waiting' }] },
+      { id: 'future-simple', cat: 'tense', level: 'A2', title: 'Future Simple', ru: 'Будущее простое', use: 'Спонтанные решения, обещания, прогнозы.', posLink: 'verb', aff: 'S + will + V1', neg: 'S + will not (won’t) + V1', q: 'Will + S + V1?', markers: 'tomorrow, next week, I think, probably', ex: 'I will help you with that.', exRu: 'Я помогу тебе с этим.', quiz: [{ q: 'I think it ___ rain tomorrow.', opts: ['will', 'is', 'does'], ans: 'will' }, { q: 'She ___ be late.', opts: ['won’t', 'don’t', 'isn’t'], ans: 'won’t' }, { q: '___ you join us tonight?', opts: ['Do', 'Will', 'Are'], ans: 'Will' }] },
+      { id: 'future-continuous', cat: 'tense', level: 'B1', title: 'Future Continuous', ru: 'Будущее длительное', use: 'Действие в процессе в конкретный момент будущего.', posLink: 'verb', aff: 'S + will be + V-ing', neg: 'S + won’t be + V-ing', q: 'Will + S + be + V-ing?', markers: 'this time tomorrow, at 6 pm tomorrow', ex: 'This time tomorrow I will be flying to Paris.', exRu: 'Завтра в это время я буду лететь в Париж.', quiz: [{ q: 'At 8 pm I will be ___ dinner.', opts: ['cook', 'cooked', 'cooking'], ans: 'cooking' }, { q: 'Will you ___ working tomorrow morning?', opts: ['be', 'been', 'are'], ans: 'be' }, { q: 'Don’t call at 10; I ___ sleeping.', opts: ['will be', 'am', 'was'], ans: 'will be' }] },
+      { id: 'future-perfect', cat: 'tense', level: 'B2', title: 'Future Perfect', ru: 'Будущее совершённое', use: 'Действие, которое завершится к определённому моменту в будущем.', posLink: 'verb', aff: 'S + will have + V3', neg: 'S + won’t have + V3', q: 'Will + S + have + V3?', markers: 'by tomorrow, by 2030, by the time', ex: 'By Friday, we will have completed the course.', exRu: 'К пятнице мы завершим курс.', quiz: [{ q: 'By 6 pm, I will have ___ the report.', opts: ['write', 'wrote', 'written'], ans: 'written' }, { q: 'She will ___ graduated by next June.', opts: ['have', 'has', 'had'], ans: 'have' }, { q: 'Will they have ___ by then?', opts: ['arrive', 'arrived', 'arriving'], ans: 'arrived' }] },
+      { id: 'future-perfect-cont', cat: 'tense', level: 'C1', title: 'Future Perfect Continuous', ru: 'Будущее совершённо-длительное', use: 'Длительность действия к определённому моменту в будущем.', posLink: 'verb', aff: 'S + will have been + V-ing', neg: 'S + won’t have been + V-ing', q: 'Will + S + have been + V-ing?', markers: 'by next year ... for 5 years', ex: 'By May, I will have been living here for five years.', exRu: 'К маю я буду жить здесь уже пять лет.', quiz: [{ q: 'By noon, he will have been ___ for 4 hours.', opts: ['drive', 'driven', 'driving'], ans: 'driving' }, { q: 'She will have ___ working here for a decade.', opts: ['be', 'been', 'being'], ans: 'been' }, { q: 'By 2030, we ___ studying this for years.', opts: ['will have been', 'have been', 'had been'], ans: 'will have been' }] },
+      // 8 Extra Grammar Topics
+      { id: 'g-articles', cat: 'extra', level: 'A1', title: 'Articles (a/an/the)', ru: 'Артикли', use: 'Различаем первое упоминание (a/an) и конкретный объект (the).', posLink: 'article', aff: 'a/an + sing. | the + specific', neg: 'Zero article for general plurals', q: 'Is the noun specific?', markers: 'the only, the first, a/an + profession', ex: 'She bought an apple. The apple was sweet.', exRu: 'Она купила яблоко. Яблоко было сладким.', quiz: [{ q: 'He is ___ honest man.', opts: ['a', 'an', 'the'], ans: 'an' }, { q: 'Close ___ window, please.', opts: ['a', 'an', 'the'], ans: 'the' }, { q: 'I like ___ music.', opts: ['a', 'the', '—'], ans: '—' }] },
+      { id: 'g-modals', cat: 'extra', level: 'A2', title: 'Modal Verbs', ru: 'Модальные глаголы', use: 'Способность (can), совет (should), обязанность (must/have to), вероятность (might).', posLink: 'verb', aff: 'S + modal + V1 (без to)', neg: 'S + modal + not + V1', q: 'Modal + S + V1?', markers: 'can, could, must, should, may, might', ex: 'You should practice every day.', exRu: 'Тебе следует практиковаться каждый день.', quiz: [{ q: 'You ___ wear a seatbelt.', opts: ['must', 'must to', 'musting'], ans: 'must' }, { q: '___ you swim?', opts: ['Do can', 'Can', 'Are can'], ans: 'Can' }, { q: 'You look tired. You ___ rest.', opts: ['should', 'can to', 'mustn’t'], ans: 'should' }] },
+      { id: 'g-passive', cat: 'extra', level: 'B1', title: 'Passive Voice', ru: 'Пассивный залог', use: 'Когда важно само действие или его объект, а не исполнитель.', posLink: 'verb', aff: 'S + be (в нужном времени) + V3', neg: 'S + be not + V3', q: 'Be + S + V3?', markers: 'by (исполнитель), was built, is made', ex: 'English is spoken all over the world.', exRu: 'На английском говорят по всему миру.', quiz: [{ q: 'This bridge ___ built in 1990.', opts: ['is', 'was', 'were'], ans: 'was' }, { q: 'The email has been ___.', opts: ['send', 'sent', 'sending'], ans: 'sent' }, { q: 'Coffee is ___ in Brazil.', opts: ['grow', 'grew', 'grown'], ans: 'grown' }] },
+      { id: 'g-conditionals', cat: 'extra', level: 'B1', title: 'Conditionals (0, 1, 2, 3)', ru: 'Условные предложения', use: 'Реальные условия (If + Present, will) и воображаемые (If + Past, would).', posLink: 'conjunction', aff: 'If + condition, result', neg: 'Unless = If not', q: 'What would you do if...?', markers: 'if, unless, would, will', ex: 'If it rains, we will stay home.', exRu: 'Если пойдёт дождь, мы останемся дома.', quiz: [{ q: 'If I ___ rich, I would travel the world.', opts: ['am', 'were', 'will be'], ans: 'were' }, { q: 'If you study, you ___ pass.', opts: ['will', 'would', 'did'], ans: 'will' }, { q: 'If he had studied, he would have ___.', opts: ['pass', 'passed', 'passing'], ans: 'passed' }] },
+      { id: 'g-gerund', cat: 'extra', level: 'B1', title: 'Gerund & Infinitive', ru: 'Герундий и инфинитив', use: 'V-ing после enjoy/finish/предлогов; to + V1 после want/decide/plan.', posLink: 'verb', aff: 'enjoy + V-ing | want + to V1', neg: 'not + V-ing | not to V1', q: 'Do you enjoy reading?', markers: 'enjoy, avoid, mind (V-ing) | want, hope, decide (to V1)', ex: 'I enjoy learning new languages.', exRu: 'Мне нравится изучать новые языки.', quiz: [{ q: 'She decided ___ to Madrid.', opts: ['move', 'to move', 'moving'], ans: 'to move' }, { q: 'I enjoy ___ to podcasts.', opts: ['listen', 'to listen', 'listening'], ans: 'listening' }, { q: 'Thank you for ___ me.', opts: ['help', 'to help', 'helping'], ans: 'helping' }] },
+      { id: 'g-comparatives', cat: 'extra', level: 'A2', title: 'Comparatives & Superlatives', ru: 'Степени сравнения', use: 'Сравнение двух объектов (-er / more) и выделение лучшего (the -est / the most).', posLink: 'adjective', aff: 'faster than | the fastest', neg: 'not as fast as', q: 'Which is better?', markers: 'than, the, much, far', ex: 'This route is faster than the old one.', exRu: 'Этот маршрут быстрее старого.', quiz: [{ q: 'Today is ___ than yesterday.', opts: ['cold', 'colder', 'coldest'], ans: 'colder' }, { q: 'That is the ___ movie I have seen.', opts: ['bad', 'worse', 'worst'], ans: 'worst' }, { q: 'She is ___ intelligent than him.', opts: ['more', 'most', 'much'], ans: 'more' }] },
+      { id: 'g-prepositions', cat: 'extra', level: 'A2', title: 'Prepositions of Time & Place', ru: 'Предлоги времени и места', use: 'Точное распределение in / on / at в пространстве и времени.', posLink: 'preposition', aff: 'at 7 pm | on Monday | in May', neg: 'No preposition before last/next/every', q: 'Where / When?', markers: 'at home, on the bus, in the city', ex: 'We met at the station on Friday.', exRu: 'Мы встретились на вокзале в пятницу.', quiz: [{ q: 'See you ___ Friday.', opts: ['in', 'on', 'at'], ans: 'on' }, { q: 'He lives ___ London.', opts: ['in', 'on', 'at'], ans: 'in' }, { q: 'The class starts ___ 10:00.', opts: ['in', 'on', 'at'], ans: 'at' }] },
+      { id: 'g-reported', cat: 'extra', level: 'B2', title: 'Reported Speech', ru: 'Косвенная речь', use: 'Передача чужих слов со сдвигом времени назад (backshift).', posLink: 'conjunction', aff: 'He said (that) he was tired.', neg: 'He said he didn’t know.', q: 'She asked if I lived there.', markers: 'said, told me, asked if', ex: 'She said that she liked the book.', exRu: 'Она сказала, что ей понравилась книга.', quiz: [{ q: '“I am happy.” → He said he ___ happy.', opts: ['is', 'was', 'were'], ans: 'was' }, { q: '“I will call.” → She said she ___ call.', opts: ['will', 'would', 'can'], ans: 'would' }, { q: 'He ___ me that he was busy.', opts: ['said', 'told', 'spoke'], ans: 'told' }] }
+    ];
+
+    const GRAMMAR_COMPARISONS = [
+      { id: 'cmp1', title: 'Present Simple vs Present Continuous', a: 'Present Simple (регулярно, факт)', b: 'Present Continuous (прямо сейчас, временно)', pair: ['I drink coffee every morning.', 'I am drinking coffee right now.'], quiz: { q: 'Be quiet! The baby ___.', opts: ['sleeps', 'is sleeping'], ans: 'is sleeping', exp: 'Действие происходит прямо сейчас.' } },
+      { id: 'cmp2', title: 'Past Simple vs Present Perfect', a: 'Past Simple (точное время в прошлом)', b: 'Present Perfect (опыт или результат сейчас)', pair: ['I visited Paris in 2023.', 'I have visited Paris twice.'], quiz: { q: 'I ___ my keys yesterday.', opts: ['lost', 'have lost'], ans: 'lost', exp: 'Указано конкретное время в прошлом (yesterday).' } },
+      { id: 'cmp3', title: 'Will vs Going to', a: 'Will (решение в момент речи, обещание)', b: 'Going to (заранее принятый план)', pair: ['Oh, no milk! I will buy some.', 'I am going to study medicine next year.'], quiz: { q: 'Look at those dark clouds! It ___ rain.', opts: ['will', 'is going to'], ans: 'is going to', exp: 'Прогноз по очевидным признакам сейчас → going to.' } },
+      { id: 'cmp4', title: 'Present Perfect vs Present Perfect Continuous', a: 'Present Perfect (результат, сколько сделано)', b: 'Present Perfect Continuous (длительность процесса)', pair: ['I have read three chapters.', 'I have been reading for two hours.'], quiz: { q: 'She ___ ten emails today.', opts: ['has written', 'has been writing'], ans: 'has written', exp: 'Акцент на конкретном результате (10 писем).' } }
+    ];
+
+    const SPELLING_FIXES = [
+      { bad: 'recieve', good: 'receive', tr: 'получать', hint: 'Правило i before e except after c.' },
+      { bad: 'definately', good: 'definitely', tr: 'определённо', hint: 'Корень finite → de-finite-ly.' },
+      { bad: 'seperate', good: 'separate', tr: 'отдельный', hint: 'В середине буква a (sep-a-rate).' },
+      { bad: 'tommorow', good: 'tomorrow', tr: 'завтра', hint: 'Одна m и две r.' },
+      { bad: 'beleive', good: 'believe', tr: 'верить', hint: 'ie после l.' },
+      { bad: 'wich', good: 'which', tr: 'который', hint: 'Пишется через wh.' }
+    ];
+
+    const SPEAKING_ITEMS = {
+      words: [
+        { en: 'comfortable', ipa: '/ˈkʌmftəbəl/', ru: 'удобный' },
+        { en: 'schedule', ipa: '/ˈʃedjuːl/', ru: 'расписание' },
+        { en: 'receipt', ipa: '/rɪˈsiːt/', ru: 'чек (p не читается)' },
+        { en: 'knowledge', ipa: '/ˈnɒlɪdʒ/', ru: 'знание (k не читается)' },
+        { en: 'colleague', ipa: '/ˈkɒliːɡ/', ru: 'коллега' }
+      ],
+      phrases: [
+        { en: 'Nice to meet you', ru: 'Приятно познакомиться' },
+        { en: 'Could you repeat that please', ru: 'Не могли бы вы повторить?' },
+        { en: 'I would like a cup of coffee', ru: 'Я бы хотел чашку кофе' },
+        { en: 'How much does it cost', ru: 'Сколько это стоит?' }
+      ],
+      sentences: [
+        { en: 'I usually wake up at seven in the morning.', ru: 'Я обычно просыпаюсь в семь утра.' },
+        { en: 'We have been learning English for six months.', ru: 'Мы учим английский уже шесть месяцев.' },
+        { en: 'Could you tell me the way to the station?', ru: 'Не подскажете дорогу к вокзалу?' }
+      ],
+      dialogues: [
+        { title: 'В кофейне', prompt: 'Barista: Hi! What can I get for you today?', en: 'Hi! I would like a medium latte and a croissant, please.', ru: 'Привет! Мне, пожалуйста, средний латте и круассан.' },
+        { title: 'В аэропорту', prompt: 'Agent: May I see your passport and boarding pass?', en: 'Sure, here is my passport and my boarding pass.', ru: 'Конечно, вот мой паспорт и посадочный талон.' }
+      ]
+    };
+
+    const LISTENING_PASSAGES = [
+      {
+        id: 'l1', level: 'A1', title: 'My Morning Routine',
+        text: 'Hello! My name is Alex. I usually wake up at seven o clock. First, I drink a glass of water and make a healthy breakfast. Then I walk to the bus stop at eight. I like listening to English podcasts on my way to work.',
+        qs: [
+          { q: 'What time does Alex usually wake up?', opts: ['At 6:00', 'At 7:00', 'At 8:00'], ans: 1 },
+          { q: 'What does Alex do on the way to work?', opts: ['Reads a book', 'Listens to English podcasts', 'Calls friends'], ans: 1 }
+        ]
+      },
+      {
+        id: 'l2', level: 'A2', title: 'A Weekend Trip',
+        text: 'Last weekend, Maria and her friends took a train to the mountains. The weather was sunny and cool. On Saturday they explored a small village and tried local cheese. On Sunday afternoon they returned home tired but very happy.',
+        qs: [
+          { q: 'How did they travel to the mountains?', opts: ['By car', 'By train', 'By plane'], ans: 1 },
+          { q: 'What did they try in the village?', opts: ['Local cheese', 'Fresh fish', 'Hot soup'], ans: 0 }
+        ]
+      },
+      {
+        id: 'l3', level: 'B1', title: 'Remote Work Habits',
+        text: 'Working from home offers flexibility, but it also requires discipline. Many professionals create a dedicated workspace and set clear boundaries between work and rest. Taking short breaks every hour helps maintain focus and reduces stress.',
+        qs: [
+          { q: 'What helps remote workers maintain focus?', opts: ['Working without breaks', 'Taking short breaks every hour', 'Checking emails at night'], ans: 1 },
+          { q: 'What does remote work require according to the text?', opts: ['Discipline', 'A large office', 'Long commutes'], ans: 0 }
+        ]
+      },
+      {
+        id: 'l4', level: 'B2', title: 'How Memory Works',
+        text: 'Spaced repetition is one of the most effective ways to move vocabulary into long-term memory. Instead of cramming fifty words in one night, reviewing smaller sets at increasing intervals strengthens neural connections and prevents forgetting.',
+        qs: [
+          { q: 'Why is spaced repetition effective?', opts: ['It avoids reviewing words', 'It strengthens memory at increasing intervals', 'It requires cramming'], ans: 1 },
+          { q: 'What should learners avoid?', opts: ['Reviewing small sets', 'Cramming fifty words in one night', 'Using flashcards'], ans: 1 }
+        ]
+      }
+    ];
+
+    const PRACTICE_BANK = [
+      { id: 'p1', skill: 'articles', level: 0, type: 'mc', prompt: 'She wants to become ___ architect.', opts: ['a', 'an', 'the'], ans: 'an', rule: 'Артикль an перед гласным звуком' },
+      { id: 'p2', skill: 'verb_tenses', level: 0, type: 'mc', prompt: 'He ___ coffee every morning.', opts: ['drink', 'drinks', 'drinking'], ans: 'drinks', rule: 'Present Simple (he/she/it + s)' },
+      { id: 'p3', skill: 'prepositions', level: 0, type: 'mc', prompt: 'The lesson starts ___ 9:00 am.', opts: ['in', 'on', 'at'], ans: 'at', rule: 'Точное время → at' },
+      { id: 'p4', skill: 'word_order', level: 1, type: 'order', prompt: 'Соберите предложение: «Они всегда работают усердно».', tokens: ['hard', 'They', 'work', 'always'], ans: 'They always work hard', rule: 'Наречие частоты перед основным глаголом' },
+      { id: 'p5', skill: 'verb_tenses', level: 1, type: 'mc', prompt: 'We ___ to London last year.', opts: ['go', 'went', 'have gone'], ans: 'went', rule: 'Past Simple с указанием времени (last year)' },
+      { id: 'p6', skill: 'parts_of_speech', level: 1, type: 'mc', prompt: 'She drives very ___.', opts: ['careful', 'carefully', 'care'], ans: 'carefully', rule: 'Наречие описывает глагол drives' },
+      { id: 'p7', skill: 'verb_tenses', level: 2, type: 'mc', prompt: 'I ___ already finished my homework.', opts: ['have', 'has', 'did'], ans: 'have', rule: 'Present Perfect с already' },
+      { id: 'p8', skill: 'prepositions', level: 2, type: 'fill', prompt: 'We have lived here ___ 2021. (since / for)', ans: 'since', rule: 'Since с точкой начала времени' },
+      { id: 'p9', skill: 'spelling', level: 2, type: 'fill', prompt: 'Напишите по-английски «получать» (r_c__ve):', ans: 'receive', rule: 'Орфография: i before e except after c' },
+      { id: 'p10', skill: 'verb_tenses', level: 3, type: 'mc', prompt: 'If I ___ you, I would accept the offer.', opts: ['am', 'was', 'were'], ans: 'were', rule: 'Second Conditional: If I were you' },
+      { id: 'p11', skill: 'verb_tenses', level: 3, type: 'mc', prompt: 'This report ___ written by Anna yesterday.', opts: ['is', 'was', 'were'], ans: 'was', rule: 'Past Simple Passive: was/were + V3' },
+      { id: 'p12', skill: 'articles', level: 4, type: 'mc', prompt: '___ knowledge is power.', opts: ['A', 'The', '— (без артикля)'], ans: '— (без артикля)', rule: 'Абстрактные понятия в общем смысле без артикля' }
+    ];
+
+    const SKILL_LABELS = {
+      articles: 'Артикли',
+      prepositions: 'Предлоги',
+      verb_tenses: 'Времена и глаголы',
+      word_order: 'Порядок слов',
+      parts_of_speech: 'Части речи',
+      spelling: 'Правописание'
+    };
+
+    // =========================================================================
+    // 3. UNIFIED DATA LAYER (AppStore + SM-2 SRS)
+    // =========================================================================
+    function makeDefaultWordState(w) {
+      return {
+        ...w,
+        interval: 0,
+        ease: 2.5,
+        reps: 0,
+        lapses: 0,
+        dueDate: dateKey(0),
+        status: 'new', // new | learning | mastered
+        favorite: false
+      };
+    }
+
+    function createDefaultState() {
+      return {
+        version: 1,
+        theme: 'light',
+        audio: { accent: 'en-US', rate: 1 },
+        user: {
+          name: 'Студент',
+          levelIndex: 1,
+          dailyGoal: 10,
+          streak: 1,
+          lastActiveDate: dateKey(0),
+          lastRoute: 'parts-of-speech'
+        },
+        posProgress: {}, // { noun: { theoryDone, bestTest, mastered } }
+        grammarProgress: {}, // { 'present-simple': { theoryDone, bestTest, mastered } }
+        builderProgress: { basicsDone: false, solved: [] },
+        words: INITIAL_WORDS.map(makeDefaultWordState),
+        mistakes: [],
+        stats: {
+          activityByDate: {},
+          listeningCount: 0,
+          spellingCorrect: 0,
+          speakingAttempts: 0,
+          difficultWords: [],
+          dailyDone: {},
+          levelExams: {},
+          skillStats: {}
+        }
+      };
+    }
+
+    const AppStore = {
+      state: null,
+      init() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.user && Array.isArray(parsed.words)) {
+              const def = createDefaultState();
+              this.state = {
+                ...def,
+                ...parsed,
+                user: { ...def.user, ...parsed.user },
+                audio: { ...def.audio, ...(parsed.audio || {}) },
+                stats: { ...def.stats, ...(parsed.stats || {}) }
+              };
+            }
+          }
+        } catch (e) {
+          console.warn('Storage load fallback:', e);
+        }
+        if (!this.state) this.state = createDefaultState();
+        this.applyTheme();
+        this.save();
+      },
+      save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {}
+      },
+      applyTheme() {
+        document.documentElement.setAttribute('data-theme', this.state.theme === 'dark' ? 'dark' : 'light');
+      },
+      toggleTheme() {
+        this.state.theme = this.state.theme === 'dark' ? 'light' : 'dark';
+        this.applyTheme();
+        this.save();
+      },
+      recordTask(ok, skill) {
+        const today = dateKey(0);
+        const s = this.state;
+        if (s.user.lastActiveDate !== today) {
+          s.user.streak = (s.user.lastActiveDate === dateKey(1)) ? s.user.streak + 1 : 1;
+          s.user.lastActiveDate = today;
+        }
+        const day = s.stats.activityByDate[today] || { tasks: 0, correct: 0 };
+        day.tasks += 1;
+        if (ok) day.correct += 1;
+        s.stats.activityByDate[today] = day;
+
+        if (skill) {
+          const sk = s.stats.skillStats[skill] || { attempts: 0, correct: 0 };
+          sk.attempts += 1;
+          if (ok) sk.correct += 1;
+          s.stats.skillStats[skill] = sk;
+        }
+        this.save();
+      },
+      logMistake({ source, skill, prompt, userAnswer, correctAnswer, rule }) {
+        this.state.mistakes.unshift({
+          id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          source,
+          skill: skill || 'general',
+          prompt,
+          userAnswer: userAnswer || '(пусто)',
+          correctAnswer,
+          rule: rule || '',
+          resolved: false,
+          date: dateKey(0)
+        });
+        if (this.state.mistakes.length > 100) this.state.mistakes.length = 100;
+        this.save();
+      },
+      resolveMistake(id) {
+        const m = this.state.mistakes.find(x => x.id === id);
+        if (m) { m.resolved = true; this.save(); }
+      },
+      reviewWord(wordId, quality) {
+        // quality: 'again' (0) | 'review' (3) | 'know' (5)
+        const w = this.state.words.find(x => x.id === wordId);
+        if (!w) return;
+        const q = quality === 'again' ? 0 : quality === 'review' ? 3 : 5;
+        if (q < 3) {
+          w.reps = 0;
+          w.interval = 0;
+          w.lapses = (w.lapses || 0) + 1;
+          w.ease = Math.max(1.3, (w.ease || 2.5) - 0.2);
+          w.status = 'learning';
+          w.dueDate = dateKey(0);
+        } else {
+          w.reps = (w.reps || 0) + 1;
+          if (w.reps === 1) w.interval = q === 5 ? 3 : 1;
+          else if (w.reps === 2) w.interval = q === 5 ? 6 : 3;
+          else w.interval = Math.max(1, Math.round((w.interval || 1) * (w.ease || 2.5)));
+          w.ease = Math.max(1.3, (w.ease || 2.5) + (q === 5 ? 0.1 : -0.05));
+          w.status = w.interval >= 6 ? 'mastered' : 'learning';
+          const d = new Date();
+          d.setDate(d.getDate() + w.interval);
+          w.dueDate = d.toISOString().slice(0, 10);
+        }
+        this.recordTask(q >= 3, 'parts_of_speech');
+        this.save();
+      },
+      previewInterval(w, quality) {
+        if (quality === 'again') return 'Сегодня';
+        const reps = (w.reps || 0) + 1;
+        const q = quality === 'know' ? 5 : 3;
+        let days = 1;
+        if (reps === 1) days = q === 5 ? 3 : 1;
+        else if (reps === 2) days = q === 5 ? 6 : 3;
+        else days = Math.max(1, Math.round((w.interval || 1) * (w.ease || 2.5)));
+        return days + ' дн.';
+      },
+      getMetrics() {
+        const s = this.state;
+        const learnedWords = s.words.filter(w => w.status === 'mastered').length;
+        const dueWords = s.words.filter(w => w.dueDate <= dateKey(0));
+        const masteredPos = POS_MODULES.filter(m => s.posProgress[m.id]?.mastered).length;
+        const masteredGram = GRAMMAR_TOPICS.filter(t => s.grammarProgress[t.id]?.mastered).length;
+        const totalTopics = POS_MODULES.length + GRAMMAR_TOPICS.length;
+        const masteredTopics = masteredPos + masteredGram;
+        const overallPct = Math.round(safePct(learnedWords, s.words.length) * 0.4 + safePct(masteredTopics, totalTopics) * 0.6);
+        const todayTasks = s.stats.activityByDate[dateKey(0)]?.tasks || 0;
+        return { learnedWords, dueWords, masteredPos, masteredGram, masteredTopics, totalTopics, overallPct, todayTasks };
+      },
+      reset() {
+        this.state = createDefaultState();
+        this.applyTheme();
+        this.save();
+      }
+    };
+
+    // =========================================================================
+    // 4. SPEECH SERVICE (Real Web Speech API TTS & ASR)
+    // =========================================================================
+    const SpeechService = {
+      ttsSupported: typeof window !== 'undefined' && 'speechSynthesis' in window,
+      asrSupported: typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window),
+      rec: null,
+      listening: false,
+      speak(text, overrideRate) {
+        if (!this.ttsSupported) {
+          showToast('Озвучивание (Web Speech API) не поддерживается этим браузером.', 'danger');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(String(text || ''));
+          u.lang = AppStore.state.audio.accent || 'en-US';
+          u.rate = overrideRate || AppStore.state.audio.rate || 1;
+          window.speechSynthesis.speak(u);
+          AppStore.state.stats.listeningCount += 1;
+          AppStore.save();
+        } catch (e) {
+          showToast('Не удалось воспроизвести звук.', 'danger');
+        }
+      },
+      stop() {
+        if (this.ttsSupported) window.speechSynthesis.cancel();
+        if (this.rec && this.listening) {
+          try { this.rec.stop(); } catch (e) {}
+        }
+        this.listening = false;
+      },
+      startASR(onResult, onError) {
+        if (!this.asrSupported) {
+          onError('Распознавание речи не поддерживается в этом браузере. Используйте Chrome/Edge или текстовую проверку ниже.');
+          return;
+        }
+        try {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          this.rec = new SR();
+          this.rec.lang = AppStore.state.audio.accent || 'en-US';
+          this.rec.interimResults = false;
+          this.rec.maxAlternatives = 1;
+          this.listening = true;
+          this.rec.onresult = (ev) => {
+            this.listening = false;
+            const transcript = ev.results?.[0]?.[0]?.transcript || '';
+            onResult(transcript);
+          };
+          this.rec.onerror = (ev) => {
+            this.listening = false;
+            onError('Ошибка микрофона/ASR: ' + (ev.error || 'неизвестно'));
+          };
+          this.rec.onend = () => { this.listening = false; };
+          this.rec.start();
+        } catch (e) {
+          this.listening = false;
+          onError('Не удалось запустить распознавание речи.');
+        }
+      }
+    };
+
+    // =========================================================================
+    // 5. UI STATE FOR SECTIONS
+    // =========================================================================
+    const ui = {
+      drawerOpen: false,
+      pos: { modId: 'noun', tab: 'theory', inspected: null, miniAns: null, quizIdx: 0, quizScore: 0, quizDone: false, quizFeedback: null, fillVal: '' },
+      sb: { tab: 'basics', basicsDone: null, ordIdx: 0, ordPicked: [], ordFb: null, trIdx: 0, trVal: '', trFb: null, anIdx: 0, anToken: null, errIdx: 0, errVal: '', errFb: null, freeIdx: 0, freeVal: '', freeFb: null },
+      gr: { cat: 'all', topicId: null, tab: 'theory', qIdx: 0, qScore: 0, qDone: false, qFb: null, cmpFb: {} },
+      fc: { queue: null, queueName: '', idx: 0, flipped: false },
+      dict: { q: '', col: 'all', pos: 'all', status: 'all', favOnly: false },
+      sp: { mode: 'tts', idx: 0, val: '', fb: null },
+      sl: { tab: 'speaking', sub: 'words', idx: 0, asrText: '', asrErr: '', asrCmp: null, listenId: 'l1', listenAns: {}, listenSubmitted: false },
+      pe: { tab: 'hub', range: 7, session: null, val: '', picked: [] }
+    };
+
+    // =========================================================================
+    // 6. ROUTER
+    // =========================================================================
+    function getRoute() {
+      const h = (location.hash || '#dashboard').slice(1);
+      const [route, qs] = h.split('?');
+      const params = {};
+      if (qs) new URLSearchParams(qs).forEach((v, k) => { params[k] = v; });
+      const valid = NAV_ITEMS.some(n => n.id === route);
+      return { route: valid ? route : 'dashboard', params };
+    }
+
+    function navigate(route, params = {}) {
+      const qs = new URLSearchParams(params).toString();
+      const target = '#' + route + (qs ? '?' + qs : '');
+      if (location.hash === target) renderApp();
+      else location.hash = target;
+    }
+
+    // =========================================================================
+    // 7. RENDERERS FOR ALL 10 SECTIONS
+    // =========================================================================
+    function renderDashboard() {
+      const s = AppStore.state;
+      const m = AppStore.getMetrics();
+      const lvl = CEFR_LEVELS[s.user.levelIndex] || CEFR_LEVELS[0];
+      const goalPct = safePct(m.todayTasks, s.user.dailyGoal);
+      const lastNav = NAV_ITEMS.find(n => n.id === s.user.lastRoute) || NAV_ITEMS[1];
+
+      const days7 = Array.from({ length: 7 }, (_, i) => {
+        const dk = dateKey(6 - i);
+        const cnt = s.stats.activityByDate[dk]?.tasks || 0;
+        const label = dk.slice(5);
+        return `<div class="streak-day ${cnt > 0 ? 'active' : ''}"><div>${label}</div><div class="font-mono">${cnt}</div></div>`;
+      }).join('');
+
+      return `
+        <div class="stack">
+          <div class="card flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="badge badge-accent font-mono">${lvl.code} • ${lvl.name}</span>
+              <h1 class="h1" style="margin-top:6px;">Привет, ${esc(s.user.name)}!</h1>
+              <p class="muted">Продолжайте шаг за шагом — регулярная практика формирует уверенный английский.</p>
+            </div>
+            <div class="flex gap-2">
+              <button class="btn btn-primary" data-nav="${lastNav.id}">Продолжить: ${esc(lastNav.label)} →</button>
+              <button class="btn btn-secondary" data-action="open-quick-srs">Повторить (${m.dueWords.length})</button>
+            </div>
+          </div>
+
+          <div class="grid grid-4 grid-2-sm">
+            <div class="card"><div class="small">Общий прогресс</div><div class="kpi-val">${m.overallPct}%</div><div class="progress-bar" style="margin-top:8px;"><div class="progress-fill" style="width:${m.overallPct}%"></div></div></div>
+            <div class="card"><div class="small">Изучено слов</div><div class="kpi-val">${m.learnedWords} / ${s.words.length}</div><div class="small" style="margin-top:4px;">На повтор: ${m.dueWords.length}</div></div>
+            <div class="card"><div class="small">Освоено тем</div><div class="kpi-val">${m.masteredTopics} / ${m.totalTopics}</div><div class="small" style="margin-top:4px;">PoS: ${m.masteredPos}/10 • Gram: ${m.masteredGram}/20</div></div>
+            <div class="card"><div class="small">Серия дней</div><div class="kpi-val">🔥 ${s.user.streak}</div><div class="small" style="margin-top:4px;">Цель дня: ${m.todayTasks}/${s.user.dailyGoal}</div></div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card stack-sm">
+              <div class="flex items-center justify-between">
+                <h2 class="h2">Ежедневная цель</h2>
+                <span class="badge ${goalPct >= 100 ? 'badge-success' : 'badge-accent'} font-mono">${m.todayTasks} / ${s.user.dailyGoal} заданий</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${goalPct}%"></div></div>
+              <div class="flex gap-1" style="margin-top:8px;">${days7}</div>
+            </div>
+
+            <div class="card stack-sm">
+              <h2 class="h2">Рекомендованные упражнения</h2>
+              <div class="stack-sm">
+                <button class="card-subtle flex items-center justify-between" style="width:100%;cursor:pointer;text-align:left;" data-nav="practice">
+                  <span><strong>⚡ Умная адаптивная тренировка</strong><br><span class="small">Подбор заданий по вашим слабым местам</span></span>
+                  <span class="badge badge-accent">Начать →</span>
+                </button>
+                <button class="card-subtle flex items-center justify-between" style="width:100%;cursor:pointer;text-align:left;" data-nav="sentence-builder">
+                  <span><strong>🧱 Конструктор предложений</strong><br><span class="small">Отработка порядка слов и синтаксиса</span></span>
+                  <span class="badge">Открыть →</span>
+                </button>
+                <button class="card-subtle flex items-center justify-between" style="width:100%;cursor:pointer;text-align:left;" data-nav="speaking-listening">
+                  <span><strong>🎙️ Аудирование и речь</strong><br><span class="small">Озвучка US/UK и тренировка фраз</span></span>
+                  <span class="badge">Открыть →</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPartsOfSpeech(params) {
+      if (params.module && POS_MODULES.some(m => m.id === params.module)) {
+        if (ui.pos.modId !== params.module) {
+          ui.pos.modId = params.module;
+          ui.pos.inspected = null; ui.pos.miniAns = null; ui.pos.quizIdx = 0; ui.pos.quizScore = 0; ui.pos.quizDone = false; ui.pos.quizFeedback = null;
+        }
+      }
+      const mod = POS_MODULES.find(m => m.id === ui.pos.modId) || POS_MODULES[0];
+      const prog = AppStore.state.posProgress[mod.id] || {};
+
+      return `
+        <div class="stack">
+          <div class="card stack-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h1 class="h1">Parts of Speech — Академия частей речи</h1>
+                <p class="muted">10 модулей с цветовой разметкой, интерактивным разбором и проверочным тестом.</p>
+              </div>
+              <span class="badge ${prog.mastered ? 'badge-success' : 'badge-accent'}">${prog.mastered ? '✓ Освоено (' + (prog.bestTest || 0) + '%)' : 'В процессе'}</span>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${POS_MODULES.map(m => {
+                const done = AppStore.state.posProgress[m.id]?.mastered;
+                return `<button class="btn btn-sm ${m.id === mod.id ? 'btn-primary' : 'btn-secondary'}" data-action="pos-select" data-id="${m.id}">${done ? '✓ ' : ''}${esc(m.short)}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="h2"><span class="pos-token pos-${mod.color}">${esc(mod.short)}</span> ${esc(mod.title)}</h2>
+            </div>
+            <div class="tabs no-scrollbar">
+              ${[['theory', 'Теория'], ['examples', 'Интерактивные примеры'], ['compare', 'Сравнения'], ['quiz', 'Практика и тест']].map(([k, l]) =>
+                `<button class="tab ${ui.pos.tab === k ? 'active' : ''}" data-action="pos-tab" data-tab="${k}">${l}</button>`
+              ).join('')}
+            </div>
+
+            ${ui.pos.tab === 'theory' ? `
+              <div class="stack">
+                <div class="grid grid-2">
+                  <div class="card-subtle"><div class="h3">Что это такое</div><p class="muted" style="margin-top:4px;">${esc(mod.what)}</p></div>
+                  <div class="card-subtle"><div class="h3">Где стоит в предложении</div><p class="muted" style="margin-top:4px;">${esc(mod.position)}</p></div>
+                </div>
+                <div class="card-subtle">
+                  <div class="h3">Основные правила</div>
+                  <ul style="margin:6px 0 0 18px;padding:0;" class="muted">${mod.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+                </div>
+                <div class="card-subtle stack-sm">
+                  <div class="h3">Мини-проверка понимания ${prog.theoryDone ? '<span class="badge badge-success">✓ Теория пройдена</span>' : ''}</div>
+                  <p>${esc(mod.miniCheck.q)}</p>
+                  <div class="flex flex-wrap gap-2">
+                    ${mod.miniCheck.opts.map((o, i) => `<button class="btn btn-secondary btn-sm" data-action="pos-mini" data-idx="${i}">${esc(o)}</button>`).join('')}
+                  </div>
+                  ${ui.pos.miniAns !== null ? `<div class="feedback ${ui.pos.miniAns === mod.miniCheck.ans ? 'feedback-ok' : 'feedback-err'}">${ui.pos.miniAns === mod.miniCheck.ans ? '✓ Верно! ' : '✕ Попробуйте ещё раз. '}${esc(mod.miniCheck.exp)}</div>` : ''}
+                </div>
+              </div>
+            ` : ui.pos.tab === 'examples' ? `
+              <div class="stack">
+                <p class="muted">Нажмите на любое цветное слово, чтобы увидеть его часть речи и грамматическую функцию.</p>
+                ${mod.examples.map((ex, ei) => `
+                  <div class="card-subtle stack-sm">
+                    <div class="flex flex-wrap items-center gap-1">
+                      ${ex.tokens.map((t, ti) => `<button class="pos-token pos-${t.p}" data-action="pos-inspect" data-ei="${ei}" data-ti="${ti}">${esc(t.w)}</button>`).join('')}
+                      <button class="btn btn-ghost btn-sm" data-action="speak" data-text="${esc(ex.tokens.map(t => t.w).join(' '))}">🔊</button>
+                    </div>
+                    <div class="small">${esc(ex.ru)}</div>
+                  </div>
+                `).join('')}
+                ${ui.pos.inspected ? `
+                  <div class="card-subtle flex flex-wrap items-center justify-between gap-2" style="border-color:var(--accent);background:var(--accent-soft);">
+                    <div><strong>${esc(ui.pos.inspected.w)}</strong> — <span class="badge badge-accent font-mono">${esc(ui.pos.inspected.p)}</span> • ${esc(ui.pos.inspected.r)}</div>
+                    <button class="btn btn-secondary btn-sm" data-action="pos-select" data-id="${ui.pos.inspected.p}">Открыть модуль →</button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ui.pos.tab === 'compare' ? `
+              <div class="stack-sm">
+                <h3 class="h3">${esc(mod.compare.title)}</h3>
+                <div class="table-wrap">
+                  <table>
+                    <tbody>
+                      ${mod.compare.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ` : (() => {
+              if (ui.pos.quizDone) {
+                const pct = safePct(ui.pos.quizScore, mod.quiz.length);
+                return `
+                  <div class="card-subtle stack-sm" style="text-align:center;padding:24px;">
+                    <div class="h2">Тест завершён: ${pct}%</div>
+                    <p class="muted">Верных ответов: ${ui.pos.quizScore} из ${mod.quiz.length}. ${pct >= 75 ? 'Статус «Освоено» разблокирован!' : 'Для освоения нужно ≥ 75%.'}</p>
+                    <div><button class="btn btn-primary btn-sm" data-action="pos-quiz-restart">Пройти ещё раз</button></div>
+                  </div>
+                `;
+              }
+              const q = mod.quiz[ui.pos.quizIdx];
+              return `
+                <div class="stack-sm">
+                  <div class="flex justify-between small"><span>Вопрос ${ui.pos.quizIdx + 1} из ${mod.quiz.length}</span><span class="font-mono">Счёт: ${ui.pos.quizScore}</span></div>
+                  <div class="h3">${esc(q.q)}</div>
+                  ${q.type === 'mc' ? `
+                    <div class="flex flex-wrap gap-2">
+                      ${q.opts.map((o, i) => `<button class="btn btn-secondary btn-sm" ${ui.pos.quizFeedback ? 'disabled' : ''} data-action="pos-quiz-ans" data-idx="${i}">${esc(o)}</button>`).join('')}
+                    </div>
+                  ` : `
+                    <div class="flex gap-2" style="max-width:360px;">
+                      <input class="input" id="pos-fill-input" value="${esc(ui.pos.fillVal)}" placeholder="Введите ответ..." ${ui.pos.quizFeedback ? 'disabled' : ''} />
+                      <button class="btn btn-primary btn-sm" ${ui.pos.quizFeedback ? 'disabled' : ''} data-action="pos-quiz-fill">Проверить</button>
+                    </div>
+                  `}
+                  ${ui.pos.quizFeedback ? `
+                    <div class="feedback ${ui.pos.quizFeedback.ok ? 'feedback-ok' : 'feedback-err'}">
+                      <strong>${ui.pos.quizFeedback.ok ? '✓ Верно!' : '✕ Ошибка.'}</strong> Правильный ответ: <span class="font-mono">${esc(q.ans)}</span>. ${esc(q.rule)}
+                    </div>
+                    <div><button class="btn btn-primary btn-sm" data-action="pos-quiz-next">Дальше →</button></div>
+                  ` : ''}
+                </div>
+              `;
+            })()}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSentenceBuilder() {
+      const t = ui.sb.tab;
+      return `
+        <div class="stack">
+          <div class="card stack-sm">
+            <h1 class="h1">Sentence Builder — Тренажёр синтаксиса</h1>
+            <p class="muted">Освойте порядок слов, перевод, разбор структуры и исправление ошибок.</p>
+            <div class="tabs no-scrollbar">
+              ${[['basics', 'Основы (SVO)'], ['order', 'Конструктор'], ['translate', 'Перевод'], ['analysis', 'Разбор'], ['errors', 'Ошибки'], ['free', 'Свободное письмо']].map(([k, l]) =>
+                `<button class="tab ${t === k ? 'active' : ''}" data-action="sb-tab" data-tab="${k}">${l}</button>`
+              ).join('')}
+            </div>
+          </div>
+
+          <div class="card stack">
+            ${t === 'basics' ? `
+              <div class="grid grid-2">
+                ${BUILDER_DATA.patterns.map(p => `
+                  <div class="card-subtle stack-sm">
+                    <div class="flex items-center justify-between"><span class="badge badge-accent font-mono">${esc(p.code)}</span><button class="btn btn-ghost btn-sm" data-action="speak" data-text="${esc(p.ex)}">🔊</button></div>
+                    <div class="h3">${esc(p.ex)}</div>
+                    <div class="small">${esc(p.ru)} — ${esc(p.note)}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="card-subtle stack-sm">
+                <div class="h3">Мини-проверка: Какой схеме соответствует «He gave me a key»?</div>
+                <div class="flex flex-wrap gap-2">
+                  ${['S + V', 'S + V + IO + DO', 'S + V + C'].map((o, i) => `<button class="btn btn-secondary btn-sm" data-action="sb-basics-check" data-idx="${i}">${o}</button>`).join('')}
+                </div>
+                ${ui.sb.basicsDone !== null ? `<div class="feedback ${ui.sb.basicsDone ? 'feedback-ok' : 'feedback-err'}">${ui.sb.basicsDone ? '✓ Верно! Сначала непрямое дополнение (me), затем прямое (a key).' : '✕ Неверно. Здесь два дополнения: кому (me) и что (a key).'}</div>` : ''}
+              </div>
+            ` : t === 'order' ? (() => {
+              const item = BUILDER_DATA.ordering[ui.sb.ordIdx % BUILDER_DATA.ordering.length];
+              return `
+                <div class="stack-sm">
+                  <div class="small">Задание ${(ui.sb.ordIdx % BUILDER_DATA.ordering.length) + 1} / ${BUILDER_DATA.ordering.length}</div>
+                  <div class="h2">${esc(item.ru)}</div>
+                  <div class="card-subtle flex flex-wrap gap-1" style="min-height:48px;border-style:dashed;">
+                    ${ui.sb.ordPicked.length ? ui.sb.ordPicked.map((p, i) => `<button class="chip" data-action="sb-ord-rem" data-idx="${i}">${esc(p.w)} ×</button>`).join('') : '<span class="small">Нажимайте на слова ниже, чтобы собрать предложение...</span>'}
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    ${item.tokens.map((w, i) => {
+                      const used = ui.sb.ordPicked.some(p => p.i === i);
+                      return `<button class="chip ${used ? 'used' : ''}" data-action="sb-ord-add" data-idx="${i}">${esc(w)}</button>`;
+                    }).join('')}
+                  </div>
+                  <div class="flex gap-2">
+                    <button class="btn btn-primary btn-sm" data-action="sb-ord-check">Проверить</button>
+                    <button class="btn btn-secondary btn-sm" data-action="sb-ord-clear">Сбросить</button>
+                    <button class="btn btn-ghost btn-sm" data-action="sb-ord-next">Следующее →</button>
+                  </div>
+                  ${ui.sb.ordFb ? `<div class="feedback ${ui.sb.ordFb.ok ? 'feedback-ok' : 'feedback-err'}"><strong>${ui.sb.ordFb.ok ? '✓ Отлично!' : '✕ Неверный порядок.'}</strong> Правильно: <span class="font-mono">${esc(item.ans)}</span>. ${esc(item.exp)}</div>` : ''}
+                </div>
+              `;
+            })() : t === 'translate' ? (() => {
+              const item = BUILDER_DATA.translations[ui.sb.trIdx % BUILDER_DATA.translations.length];
+              return `
+                <div class="stack-sm">
+                  <div class="small">Переведите на английский (${(ui.sb.trIdx % BUILDER_DATA.translations.length) + 1}/${BUILDER_DATA.translations.length})</div>
+                  <div class="h2">${esc(item.ru)}</div>
+                  <input class="input" id="sb-tr-input" value="${esc(ui.sb.trVal)}" placeholder="Введите перевод на английском..." />
+                  <div class="flex gap-2">
+                    <button class="btn btn-primary btn-sm" data-action="sb-tr-check">Проверить</button>
+                    <button class="btn btn-ghost btn-sm" data-action="sb-tr-next">Следующее →</button>
+                  </div>
+                  ${ui.sb.trFb ? `<div class="feedback ${ui.sb.trFb.ok ? 'feedback-ok' : 'feedback-err'}">${ui.sb.trFb.ok ? '✓ Верно!' : '✕ Есть неточность.'} Вариант: <span class="font-mono">${esc(item.answers[0])}</span>. ${esc(item.hint)}</div>` : ''}
+                </div>
+              `;
+            })() : t === 'analysis' ? (() => {
+              const item = BUILDER_DATA.analysis[ui.sb.anIdx % BUILDER_DATA.analysis.length];
+              return `
+                <div class="stack-sm">
+                  <div class="flex justify-between items-center">
+                    <span class="small">Нажмите на любое слово для полного синтаксического разбора</span>
+                    <button class="btn btn-secondary btn-sm" data-action="sb-an-next">Другое предложение →</button>
+                  </div>
+                  <div class="card-subtle flex flex-wrap items-center gap-1">
+                    ${item.tokens.map((tk, i) => `<button class="pos-token pos-${tk.pos}" data-action="sb-an-pick" data-idx="${i}">${esc(tk.w)}</button>`).join('')}
+                    <button class="btn btn-ghost btn-sm" data-action="speak" data-text="${esc(item.sentence)}">🔊</button>
+                  </div>
+                  <div class="muted">${esc(item.ru)}</div>
+                  ${ui.sb.anToken ? `
+                    <div class="card-subtle" style="border-color:var(--accent);background:var(--accent-soft);">
+                      <strong>${esc(ui.sb.anToken.w)}</strong> (${esc(ui.sb.anToken.tr)}) — <span class="badge badge-accent font-mono">${esc(ui.sb.anToken.pos)}</span> • ${esc(ui.sb.anToken.role)}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            })() : t === 'errors' ? (() => {
+              const item = BUILDER_DATA.errors[ui.sb.errIdx % BUILDER_DATA.errors.length];
+              return `
+                <div class="stack-sm">
+                  <div class="small">Найдите и исправьте ошибку (${(ui.sb.errIdx % BUILDER_DATA.errors.length) + 1}/${BUILDER_DATA.errors.length})</div>
+                  <div class="card-subtle font-mono" style="color:var(--danger);">${esc(item.bad)}</div>
+                  <input class="input" id="sb-err-input" value="${esc(ui.sb.errVal || item.bad)}" />
+                  <div class="flex gap-2">
+                    <button class="btn btn-primary btn-sm" data-action="sb-err-check">Проверить исправление</button>
+                    <button class="btn btn-ghost btn-sm" data-action="sb-err-next">Следующее →</button>
+                  </div>
+                  ${ui.sb.errFb ? `<div class="feedback ${ui.sb.errFb.ok ? 'feedback-ok' : 'feedback-err'}">${ui.sb.errFb.ok ? '✓ Исправлено верно!' : '✕ Правильный вариант: ' + esc(item.fix)} — ${esc(item.rule)}</div>` : ''}
+                </div>
+              `;
+            })() : (() => {
+              const item = BUILDER_DATA.freePrompts[ui.sb.freeIdx % BUILDER_DATA.freePrompts.length];
+              return `
+                <div class="stack-sm">
+                  <div class="h3">Ситуация: ${esc(item.ru)}</div>
+                  <div class="small">Опорные слова: ${item.hints.map(h => `<span class="badge font-mono">${h}</span>`).join(' ')}</div>
+                  <textarea class="textarea" id="sb-free-input" placeholder="Напишите 2–3 предложения на английском...">${esc(ui.sb.freeVal)}</textarea>
+                  <div class="flex gap-2">
+                    <button class="btn btn-primary btn-sm" data-action="sb-free-check">Оценить структуру</button>
+                    <button class="btn btn-ghost btn-sm" data-action="sb-free-next">Другая тема →</button>
+                  </div>
+                  ${ui.sb.freeFb ? `<div class="feedback ${ui.sb.freeFb.ok ? 'feedback-ok' : 'feedback-err'}">${esc(ui.sb.freeFb.msg)}</div>` : ''}
+                </div>
+              `;
+            })()}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGrammarAcademy(params) {
+      if (params.topic && GRAMMAR_TOPICS.some(t => t.id === params.topic)) {
+        ui.gr.topicId = params.topic;
+      }
+      if (ui.gr.topicId) {
+        const t = GRAMMAR_TOPICS.find(x => x.id === ui.gr.topicId);
+        const prog = AppStore.state.grammarProgress[t.id] || {};
+        return `
+          <div class="stack">
+            <div class="card flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button class="btn btn-secondary btn-sm" data-action="gr-back">← Каталог</button>
+                <div>
+                  <span class="badge badge-accent font-mono">${t.level}</span>
+                  <h1 class="h2" style="display:inline;margin-left:6px;">${esc(t.title)} — ${esc(t.ru)}</h1>
+                </div>
+              </div>
+              <span class="badge ${prog.mastered ? 'badge-success' : ''}">${prog.mastered ? '✓ Освоено' : 'В процессе'}</span>
+            </div>
+
+            <div class="card stack">
+              <div class="tabs no-scrollbar">
+                <button class="tab ${ui.gr.tab === 'theory' ? 'active' : ''}" data-action="gr-tab" data-tab="theory">Теория и формулы</button>
+                <button class="tab ${ui.gr.tab === 'quiz' ? 'active' : ''}" data-action="gr-tab" data-tab="quiz">Практика и тест (≥80%)</button>
+              </div>
+              ${ui.gr.tab === 'theory' ? `
+                <div class="stack-sm">
+                  <div class="card-subtle"><div class="h3">Когда используется</div><p class="muted" style="margin-top:4px;">${esc(t.use)}</p></div>
+                  <div class="table-wrap">
+                    <table>
+                      <thead><tr><th>Утверждение (+)</th><th>Отрицание (−)</th><th>Вопрос (?)</th></tr></thead>
+                      <tbody><tr><td class="font-mono">${esc(t.aff)}</td><td class="font-mono">${esc(t.neg)}</td><td class="font-mono">${esc(t.q)}</td></tr></tbody>
+                    </table>
+                  </div>
+                  <div class="card-subtle"><strong>Маркеры:</strong> <span class="font-mono small">${esc(t.markers)}</span></div>
+                  <div class="card-subtle flex items-center justify-between gap-2">
+                    <div><div class="h3">${esc(t.ex)}</div><div class="small">${esc(t.exRu)}</div></div>
+                    <button class="btn btn-secondary btn-sm" data-action="speak" data-text="${esc(t.ex)}">🔊 Озвучить</button>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button class="btn btn-secondary btn-sm" data-nav="parts-of-speech" data-param-module="${t.posLink}">Связь с Parts of Speech →</button>
+                    <button class="btn btn-secondary btn-sm" data-nav="sentence-builder">Отработать в Sentence Builder →</button>
+                    <button class="btn btn-primary btn-sm" data-action="gr-tab" data-tab="quiz">Перейти к тесту →</button>
+                  </div>
+                </div>
+              ` : (() => {
+                if (ui.gr.qDone) {
+                  const pct = safePct(ui.gr.qScore, t.quiz.length);
+                  return `
+                    <div class="card-subtle stack-sm" style="text-align:center;padding:24px;">
+                      <div class="h2">Результат: ${pct}%</div>
+                      <p class="muted">${pct >= 80 ? '✓ Тема освоена!' : 'Для освоения темы нужно ≥ 80%.'}</p>
+                      <div><button class="btn btn-primary btn-sm" data-action="gr-quiz-restart">Пройти снова</button></div>
+                    </div>
+                  `;
+                }
+                const q = t.quiz[ui.gr.qIdx];
+                return `
+                  <div class="stack-sm">
+                    <div class="small">Вопрос ${ui.gr.qIdx + 1} / ${t.quiz.length}</div>
+                    <div class="h3">${esc(q.q)}</div>
+                    <div class="flex flex-wrap gap-2">
+                      ${q.opts.map((o, i) => `<button class="btn btn-secondary btn-sm" ${ui.gr.qFb ? 'disabled' : ''} data-action="gr-quiz-ans" data-idx="${i}">${esc(o)}</button>`).join('')}
+                    </div>
+                    ${ui.gr.qFb ? `
+                      <div class="feedback ${ui.gr.qFb.ok ? 'feedback-ok' : 'feedback-err'}">${ui.gr.qFb.ok ? '✓ Верно!' : '✕ Правильно: ' + esc(q.ans)}</div>
+                      <div><button class="btn btn-primary btn-sm" data-action="gr-quiz-next">Дальше →</button></div>
+                    ` : ''}
+                  </div>
+                `;
+              })()}
+            </div>
+          </div>
+        `;
+      }
+
+      const list = ui.gr.cat === 'compare' ? [] : GRAMMAR_TOPICS.filter(t => ui.gr.cat === 'all' || t.cat === ui.gr.cat);
+      return `
+        <div class="stack">
+          <div class="card stack-sm">
+            <h1 class="h1">Grammar Academy — 20 модулей грамматики</h1>
+            <p class="muted">Все 12 времён английского языка, 8 ключевых тем и сравнительный режим.</p>
+            <div class="tabs no-scrollbar">
+              ${[['all', 'Все (20)'], ['tense', 'Времена (12)'], ['extra', 'Доп. грамматика (8)'], ['compare', 'Сравнительный режим']].map(([k, l]) =>
+                `<button class="tab ${ui.gr.cat === k ? 'active' : ''}" data-action="gr-cat" data-cat="${k}">${l}</button>`
+              ).join('')}
+            </div>
+          </div>
+
+          ${ui.gr.cat === 'compare' ? `
+            <div class="stack">
+              ${GRAMMAR_COMPARISONS.map(c => `
+                <div class="card stack-sm">
+                  <h2 class="h2">${esc(c.title)}</h2>
+                  <div class="grid grid-2">
+                    <div class="card-subtle"><strong>${esc(c.a)}</strong><div class="small font-mono" style="margin-top:4px;">${esc(c.pair[0])}</div></div>
+                    <div class="card-subtle"><strong>${esc(c.b)}</strong><div class="small font-mono" style="margin-top:4px;">${esc(c.pair[1])}</div></div>
+                  </div>
+                  <div class="card-subtle stack-sm">
+                    <div class="h3">Контрастный вопрос: ${esc(c.quiz.q)}</div>
+                    <div class="flex gap-2">
+                      ${c.quiz.opts.map((o, i) => `<button class="btn btn-secondary btn-sm" data-action="gr-cmp-ans" data-cid="${c.id}" data-idx="${i}">${esc(o)}</button>`).join('')}
+                    </div>
+                    ${ui.gr.cmpFb[c.id] ? `<div class="feedback ${ui.gr.cmpFb[c.id].ok ? 'feedback-ok' : 'feedback-err'}">${ui.gr.cmpFb[c.id].ok ? '✓ Верно! ' : '✕ Правильно: ' + esc(c.quiz.ans) + '. '}${esc(c.quiz.exp)}</div>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="grid grid-3">
+              ${list.map(t => {
+                const done = AppStore.state.grammarProgress[t.id]?.mastered;
+                return `
+                  <button class="card stack-sm" style="text-align:left;cursor:pointer;" data-action="gr-open" data-id="${t.id}">
+                    <div class="flex items-center justify-between">
+                      <span class="badge badge-accent font-mono">${t.level}</span>
+                      ${done ? '<span class="badge badge-success">✓ Освоено</span>' : ''}
+                    </div>
+                    <div class="h3">${esc(t.title)}</div>
+                    <div class="small">${esc(t.ru)}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderFlashcards() {
+      const s = AppStore.state;
+      if (ui.fc.queue) {
+        if (ui.fc.idx >= ui.fc.queue.length) {
+          return `
+            <div class="card stack-sm" style="max-width:480px;margin:0 auto;text-align:center;padding:28px;">
+              <h2 class="h2">Сессия карточек завершена!</h2>
+              <p class="muted">Интервалы повторения SM-2 обновлены и сохранены.</p>
+              <div><button class="btn btn-primary" data-action="fc-exit">Вернуться к наборам</button></div>
+            </div>
+          `;
+        }
+        const w = s.words.find(x => x.id === ui.fc.queue[ui.fc.idx]);
+        if (!w) { ui.fc.queue = null; return renderFlashcards(); }
+        return `
+          <div class="stack">
+            <div class="flex items-center justify-between">
+              <span class="h3">${esc(ui.fc.queueName)} • ${ui.fc.idx + 1} / ${ui.fc.queue.length}</span>
+              <button class="btn btn-ghost btn-sm" data-action="fc-exit">✕ Выйти</button>
+            </div>
+            <div class="fc-scene">
+              <div class="fc-card ${ui.fc.flipped ? 'flipped' : ''}" data-action="fc-flip">
+                <div class="fc-face">
+                  <span class="badge pos-${w.pos}">${esc(w.pos)}</span>
+                  <div style="font-size:32px;font-weight:700;margin-top:12px;">${esc(w.word)}</div>
+                  <div class="font-mono muted" style="margin-top:4px;">${esc(w.ipa)}</div>
+                  <div class="flex gap-2" style="margin-top:16px;">
+                    <button class="btn btn-secondary btn-sm" data-action="speak" data-text="${esc(w.word)}">🔊 Озвучить</button>
+                    <button class="btn btn-ghost btn-sm" data-action="fc-fav" data-id="${w.id}">${w.favorite ? '★ В избранном' : '☆ Избранное'}</button>
+                  </div>
+                  <div class="small" style="margin-top:16px;">Нажмите на карточку или Space, чтобы перевернуть</div>
+                </div>
+                <div class="fc-face fc-back">
+                  <div class="flex items-center justify-between">
+                    <span class="badge pos-${w.pos}">${esc(w.pos)}</span>
+                    <span class="badge font-mono">${esc(w.diff)}</span>
+                  </div>
+                  <div>
+                    <div class="h1">${esc(w.tr)}</div>
+                    ${w.forms ? `<div class="small font-mono" style="margin-top:4px;">Формы: ${esc(w.forms)}</div>` : ''}
+                    ${w.syn ? `<div class="small" style="margin-top:4px;">Синонимы: ${esc(w.syn)}</div>` : ''}
+                  </div>
+                  <div class="card-subtle">
+                    <div class="h3">${esc(w.ex)}</div>
+                    <div class="small">${esc(w.exRu)}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap justify-between gap-2" style="max-width:520px;margin:0 auto;width:100%;">
+              <button class="btn btn-danger" style="flex:1;" data-action="fc-rate" data-q="again">1. Не знаю (${AppStore.previewInterval(w, 'again')})</button>
+              <button class="btn btn-secondary" style="flex:1;" data-action="fc-rate" data-q="review">2. Повторить (${AppStore.previewInterval(w, 'review')})</button>
+              <button class="btn btn-primary" style="flex:1;" data-action="fc-rate" data-q="know">3. Знаю (${AppStore.previewInterval(w, 'know')})</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const today = dateKey(0);
+      const due = s.words.filter(w => w.dueDate <= today);
+      const fresh = s.words.filter(w => w.status === 'new');
+      const hard = s.words.filter(w => (w.lapses || 0) > 0);
+      const favs = s.words.filter(w => w.favorite);
+
+      return `
+        <div class="stack">
+          <div class="card stack-sm">
+            <h1 class="h1">Flashcards — Интервальное повторение (SM-2)</h1>
+            <p class="muted">Горячие клавиши в сессии: Space — переворот, 1/2/3 — оценка, F — избранное.</p>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn btn-primary" data-action="fc-start" data-mode="due">На повтор сегодня (${due.length})</button>
+              <button class="btn btn-secondary" data-action="fc-start" data-mode="new">Новые (${fresh.length})</button>
+              <button class="btn btn-secondary" data-action="fc-start" data-mode="hard">Сложные (${hard.length})</button>
+              <button class="btn btn-secondary" data-action="fc-start" data-mode="fav">Избранное (${favs.length})</button>
+            </div>
+          </div>
+          <div class="grid grid-3">
+            ${COLLECTIONS.map(c => {
+              const cw = s.words.filter(w => w.col === c.id);
+              const mast = cw.filter(w => w.status === 'mastered').length;
+              return `
+                <button class="card stack-sm" style="text-align:left;cursor:pointer;" data-action="fc-start-col" data-col="${c.id}">
+                  <div class="flex justify-between"><span class="h3">${esc(c.name)}</span><span class="badge font-mono">${mast}/${cw.length}</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:${safePct(mast, cw.length)}%"></div></div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDictionary() {
+      const s = AppStore.state;
+      const d = ui.dict;
+      const filtered = s.words.filter(w => {
+        if (d.col !== 'all' && w.col !== d.col) return false;
+        if (d.pos !== 'all' && w.pos !== d.pos) return false;
+        if (d.status !== 'all' && w.status !== d.status) return false;
+        if (d.favOnly && !w.favorite) return false;
+        if (d.q) {
+          const q = d.q.toLowerCase();
+          return w.word.toLowerCase().includes(q) || w.tr.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      return `
+        <div class="stack">
+          <div class="card stack-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div><h1 class="h1">Dictionary — Личный словарь (${s.words.length})</h1><p class="muted">10 тематических коллекций, формы глаголов, озвучка и связь с уроками.</p></div>
+              <button class="btn btn-primary btn-sm" data-action="dict-add-modal">+ Добавить слово</button>
+            </div>
+            <div class="grid grid-4">
+              <input class="input" id="dict-search" value="${esc(d.q)}" placeholder="Поиск слова или перевода..." />
+              <select class="select" id="dict-col">
+                <option value="all">Все коллекции</option>
+                ${COLLECTIONS.map(c => `<option value="${c.id}" ${d.col === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+              </select>
+              <select class="select" id="dict-pos">
+                <option value="all">Все части речи</option>
+                ${POS_MODULES.map(p => `<option value="${p.id}" ${d.pos === p.id ? 'selected' : ''}>${esc(p.short)}</option>`).join('')}
+              </select>
+              <button class="btn ${d.favOnly ? 'btn-primary' : 'btn-secondary'}" data-action="dict-fav-toggle">★ Только избранное</button>
+            </div>
+          </div>
+
+          <div class="grid grid-3">
+            ${filtered.map(w => `
+              <div class="card stack-sm" style="cursor:pointer;" data-action="dict-open" data-id="${w.id}">
+                <div class="flex items-center justify-between">
+                  <span class="badge pos-${w.pos}">${esc(w.pos)}</span>
+                  <div class="flex items-center gap-1">
+                    <span class="badge font-mono">${esc(w.diff)}</span>
+                    <button class="btn btn-ghost btn-sm" data-action="speak" data-text="${esc(w.word)}">🔊</button>
+                  </div>
+                </div>
+                <div><div class="h2">${esc(w.word)}</div><div class="small font-mono">${esc(w.ipa)}</div></div>
+                <div class="muted">${esc(w.tr)}</div>
+              </div>
+            `).join('') || '<div class="card muted">Слова по фильтру не найдены.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSpelling() {
+      const s = AppStore.state;
+      const mode = ui.sp.mode;
+      const words = s.words;
+      const w = words[ui.sp.idx % words.length];
+      const fix = SPELLING_FIXES[ui.sp.idx % SPELLING_FIXES.length];
+      const diffIds = s.stats.difficultWords || [];
+      const diffWord = diffIds.length ? (s.words.find(x => x.id === diffIds[ui.sp.idx % diffIds.length]) || w) : w;
+
+      let promptHtml = '';
+      if (mode === 'tts') promptHtml = `<button class="btn btn-secondary" data-action="speak" data-text="${esc(w.word)}">🔊 Прослушать слово</button> <span class="small">(${esc(w.pos)})</span>`;
+      else if (mode === 'tr') promptHtml = `<div class="h2">${esc(w.tr)}</div><div class="small">${esc(w.pos)} • ${esc(w.ipa)}</div>`;
+      else if (mode === 'missing') {
+        const masked = w.word.split('').map((c, i) => (i > 0 && i < w.word.length - 1 && i % 2 === 1) ? '_' : c).join(' ');
+        promptHtml = `<div class="h1 font-mono">${esc(masked)}</div><div class="muted">${esc(w.tr)}</div>`;
+      } else if (mode === 'fix') {
+        promptHtml = `<div class="small">Исправьте орфографическую ошибку:</div><div class="h2 font-mono" style="color:var(--danger);">${esc(fix.bad)}</div><div class="muted">${esc(fix.tr)}</div>`;
+      } else if (mode === 'dictation') {
+        promptHtml = `<button class="btn btn-secondary" data-action="speak" data-text="${esc(w.ex)}">🔊 Прослушать предложение</button><div class="small">Подсказка: ${esc(w.exRu)}</div>`;
+      } else if (mode === 'hard') {
+        promptHtml = diffIds.length
+          ? `<div class="h2">${esc(diffWord.tr)}</div><button class="btn btn-secondary btn-sm" data-action="speak" data-text="${esc(diffWord.word)}">🔊 Прослушать</button>`
+          : `<div class="muted">Очередь сложных слов пуста — вы пишете без ошибок!</div>`;
+      }
+
+      return `
+        <div class="stack">
+          <div class="card stack-sm">
+            <h1 class="h1">Spelling Practice — Тренажёр правописания</h1>
+            <p class="muted">Посимвольная проверка орфографии и автоматический сбор сложных слов. Верно написано: <strong class="font-mono">${s.stats.spellingCorrect}</strong></p>
+            <div class="tabs no-scrollbar">
+              ${[['tts', 'Услышь и напиши'], ['tr', 'По переводу'], ['missing', 'Пропущенные буквы'], ['fix', 'Исправь написание'], ['dictation', 'Диктант'], ['hard', 'Сложные (' + diffIds.length + ')']].map(([k, l]) =>
+                `<button class="tab ${mode === k ? 'active' : ''}" data-action="sp-mode" data-mode="${k}">${l}</button>`
+              ).join('')}
+            </div>
+          </div>
+
+          <div class="card stack-sm" style="max-width:600px;">
+            ${promptHtml}
+            <input class="input font-mono" id="sp-input" value="${esc(ui.sp.val)}" placeholder="Введите английский вариант..." />
+            <div class="flex gap-2">
+              <button class="btn btn-primary btn-sm" data-action="sp-check">Проверить</button>
+              <button class="btn btn-ghost btn-sm" data-action="sp-next">Следующее →</button>
+            </div>
+            ${ui.sp.fb ? `
+              <div class="feedback ${ui.sp.fb.ok ? 'feedback-ok' : 'feedback-err'}">
+                <div><strong>${ui.sp.fb.ok ? '✓ Идеально!' : '✕ Есть ошибка:'}</strong> ${ui.sp.fb.diff}</div>
+                <div style="margin-top:4px;">Правильно: <span class="font-mono">${esc(ui.sp.fb.target)}</span></div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSpeakingListening() {
+      const sl = ui.sl;
+      const list = SPEAKING_ITEMS[sl.sub] || SPEAKING_ITEMS.words;
+      const item = list[sl.idx % list.length];
+      const passage = LISTENING_PASSAGES.find(p => p.id === sl.listenId) || LISTENING_PASSAGES[0];
+
+      return `
+        <div class="stack">
+          <div class="card stack-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div><h1 class="h1">Speaking & Listening</h1><p class="muted">Реальное озвучивание (Web Speech TTS) и распознавание речи (Web Speech ASR).</p></div>
+              <div class="flex gap-1">
+                <span class="badge ${SpeechService.ttsSupported ? 'badge-success' : 'badge-danger'}">TTS: ${SpeechService.ttsSupported ? 'Доступен' : 'Нет'}</span>
+                <span class="badge ${SpeechService.asrSupported ? 'badge-success' : 'badge-warning'}">Микрофон ASR: ${SpeechService.asrSupported ? 'Доступен' : 'Не поддерживается'}</span>
+              </div>
+            </div>
+            <div class="tabs no-scrollbar">
+              <button class="tab ${sl.tab === 'speaking' ? 'active' : ''}" data-action="sl-tab" data-tab="speaking">🎙️ Говорение</button>
+              <button class="tab ${sl.tab === 'listening' ? 'active' : ''}" data-action="sl-tab" data-tab="listening">🎧 Аудирование (A1–B2)</button>
+            </div>
+          </div>
+
+          ${sl.tab === 'speaking' ? `
+            <div class="card stack-sm">
+              <div class="flex flex-wrap gap-1">
+                ${[['words', 'Слова'], ['phrases', 'Фразы'], ['sentences', 'Предложения'], ['dialogues', 'Диалоги']].map(([k, l]) =>
+                  `<button class="btn btn-sm ${sl.sub === k ? 'btn-primary' : 'btn-secondary'}" data-action="sl-sub" data-sub="${k}">${l}</button>`
+                ).join('')}
+              </div>
+              <div class="card-subtle stack-sm">
+                ${item.prompt ? `<div class="small"><strong>Собеседник:</strong> ${esc(item.prompt)}</div>` : ''}
+                <div class="h2">${esc(item.en)}</div>
+                <div class="muted">${esc(item.ru)} ${item.ipa ? `<span class="font-mono">${esc(item.ipa)}</span>` : ''}</div>
+                <div class="flex flex-wrap gap-2">
+                  <button class="btn btn-secondary btn-sm" data-action="speak" data-text="${esc(item.en)}">🔊 Слушать</button>
+                  <button class="btn btn-secondary btn-sm" data-action="speak-slow" data-text="${esc(item.en)}">🐢 Медленно</button>
+                  <button class="btn btn-primary btn-sm" data-action="sl-record" ${!SpeechService.asrSupported ? 'disabled' : ''}>🎙️ Произнести</button>
+                  <button class="btn btn-ghost btn-sm" data-action="sl-next">Следующее →</button>
+                </div>
+              </div>
+              ${sl.asrErr ? `<div class="feedback feedback-err">${esc(sl.asrErr)}</div>` : ''}
+              ${sl.asrCmp ? `
+                <div class="card-subtle stack-sm">
+                  <div class="small">Распознано браузером: <strong class="font-mono">${esc(sl.asrText)}</strong></div>
+                  <div class="flex flex-wrap gap-1">${sl.asrCmp.words.map(w => `<span class="badge ${w.ok ? 'badge-success' : 'badge-danger'}">${esc(w.w)}</span>`).join('')}</div>
+                  <div class="small">Совпадение слов: <strong>${sl.asrCmp.pct}%</strong>. Примечание: браузерное распознавание (ASR) может ошибаться из-за шума и не является точной оценкой акцента.</div>
+                </div>
+              ` : ''}
+            </div>
+          ` : `
+            <div class="card stack-sm">
+              <div class="flex flex-wrap gap-1">
+                ${LISTENING_PASSAGES.map(p => `<button class="btn btn-sm ${p.id === passage.id ? 'btn-primary' : 'btn-secondary'}" data-action="sl-listen-pick" data-id="${p.id}">${p.level}: ${esc(p.title)}</button>`).join('')}
+              </div>
+              <div class="card-subtle flex flex-wrap items-center justify-between gap-2">
+                <div><span class="badge badge-accent font-mono">${passage.level}</span> <strong style="margin-left:6px;">${esc(passage.title)}</strong></div>
+                <div class="flex gap-2">
+                  <button class="btn btn-primary btn-sm" data-action="speak" data-text="${esc(passage.text)}">▶ Прослушать текст</button>
+                  <button class="btn btn-secondary btn-sm" data-action="speak-slow" data-text="${esc(passage.text)}">🐢 0.75x</button>
+                  <button class="btn btn-ghost btn-sm" data-action="speak-stop">⏹ Стоп</button>
+                </div>
+              </div>
+              ${passage.qs.map((q, qi) => `
+                <div class="card-subtle stack-sm">
+                  <div class="h3">${qi + 1}. ${esc(q.q)}</div>
+                  <div class="flex flex-wrap gap-2">
+                    ${q.opts.map((o, oi) => {
+                      const picked = sl.listenAns[qi] === oi;
+                      const cls = sl.listenSubmitted
+                        ? (oi === q.ans ? 'btn-success' : (picked ? 'btn-danger' : 'btn-secondary'))
+                        : (picked ? 'btn-primary' : 'btn-secondary');
+                      return `<button class="btn btn-sm ${cls}" ${sl.listenSubmitted ? 'disabled' : ''} data-action="sl-listen-ans" data-qi="${qi}" data-oi="${oi}">${esc(o)}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              `).join('')}
+              ${!sl.listenSubmitted
+                ? `<div><button class="btn btn-primary btn-sm" data-action="sl-listen-submit">Проверить ответы и открыть транскрипт</button></div>`
+                : `<div class="card-subtle"><strong>Транскрипт:</strong><p class="muted" style="margin-top:4px;">${esc(passage.text)}</p></div>`
+              }
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderPractice() {
+      const s = AppStore.state;
+      if (ui.pe.session) {
+        const sess = ui.pe.session;
+        if (sess.done) {
+          const pct = safePct(sess.correct, sess.items.length);
+          return `
+            <div class="card stack-sm" style="max-width:500px;margin:0 auto;text-align:center;padding:28px;">
+              <span class="badge ${pct >= 75 ? 'badge-success' : 'badge-warning'} font-mono">Сессия завершена</span>
+              <h2 class="h1">${esc(sess.title)}</h2>
+              <div class="kpi-val" style="color:var(--accent);">${pct}%</div>
+              <p class="muted">Верно: ${sess.correct} из ${sess.items.length}.</p>
+              <div class="flex justify-between gap-2" style="margin-top:8px;">
+                <button class="btn btn-primary" style="flex:1;" data-action="pe-exit">В центр практики</button>
+                <button class="btn btn-secondary" style="flex:1;" data-action="pe-exit-mistakes">К ошибкам</button>
+              </div>
+            </div>
+          `;
+        }
+        const item = sess.items[sess.idx];
+        return `
+          <div class="card stack-sm" style="max-width:640px;margin:0 auto;">
+            <div class="flex items-center justify-between small">
+              <span>${esc(sess.title)} • ${sess.idx + 1}/${sess.items.length}</span>
+              <button class="btn btn-ghost btn-sm" data-action="pe-exit">✕ Выйти</button>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${safePct(sess.idx, sess.items.length)}%"></div></div>
+            <span class="badge badge-accent font-mono">${esc(SKILL_LABELS[item.skill] || item.skill)}</span>
+            <div class="h2">${esc(item.prompt)}</div>
+            ${item.type === 'mc' ? `
+              <div class="flex flex-wrap gap-2">
+                ${item.opts.map((o, i) => `<button class="btn btn-secondary" ${sess.fb ? 'disabled' : ''} data-action="pe-ans-mc" data-idx="${i}">${esc(o)}</button>`).join('')}
+              </div>
+            ` : item.type === 'order' ? `
+              <div class="card-subtle flex flex-wrap gap-1" style="min-height:46px;border-style:dashed;">
+                ${ui.pe.picked.map((p, i) => `<button class="chip" ${sess.fb ? 'disabled' : ''} data-action="pe-ord-rem" data-idx="${i}">${esc(p.w)} ×</button>`).join('') || '<span class="small">Соберите слова...</span>'}
+              </div>
+              <div class="flex flex-wrap gap-1">
+                ${item.tokens.map((w, i) => `<button class="chip ${ui.pe.picked.some(p => p.i === i) ? 'used' : ''}" ${sess.fb ? 'disabled' : ''} data-action="pe-ord-add" data-idx="${i}">${esc(w)}</button>`).join('')}
+              </div>
+              ${!sess.fb ? `<div><button class="btn btn-primary btn-sm" data-action="pe-ans-order">Проверить</button></div>` : ''}
+            ` : `
+              <div class="flex gap-2">
+                <input class="input" id="pe-fill-input" value="${esc(ui.pe.val)}" placeholder="Ваш ответ..." ${sess.fb ? 'disabled' : ''} />
+                ${!sess.fb ? `<button class="btn btn-primary btn-sm" data-action="pe-ans-fill">Проверить</button>` : ''}
+              </div>
+            `}
+            ${sess.fb ? `
+              <div class="feedback ${sess.fb.ok ? 'feedback-ok' : 'feedback-err'}">
+                <strong>${sess.fb.ok ? '✓ Верно!' : '✕ Ошибка.'}</strong> Правильно: <span class="font-mono">${esc(item.ans)}</span>. ${esc(item.rule)}
+              </div>
+              <div><button class="btn btn-primary btn-sm" data-action="pe-next">${sess.idx + 1 < sess.items.length ? 'Следующее →' : 'Итоги'}</button></div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      const skStats = s.stats.skillStats || {};
+      const weak = Object.keys(SKILL_LABELS).filter(k => {
+        const st = skStats[k];
+        return st && st.attempts > 0 && safePct(st.correct, st.attempts) < 75;
+      });
+
+      return `
+        <div class="stack">
+          <div class="card stack-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div><h1 class="h1">Practice Engine — Интеллектуальный центр практики</h1><p class="muted">Адаптивный подбор заданий, ежедневный вызов и экзамены уровней CEFR.</p></div>
+              <button class="btn btn-primary" data-action="pe-start-smart">⚡ Умная тренировка</button>
+            </div>
+            <div class="tabs no-scrollbar">
+              ${[['hub', 'Центр'], ['daily', 'Ежедневные'], ['levels', 'Уровни CEFR'], ['stats', 'График активности']].map(([k, l]) =>
+                `<button class="tab ${ui.pe.tab === k ? 'active' : ''}" data-action="pe-tab" data-tab="${k}">${l}</button>`
+              ).join('')}
+            </div>
+          </div>
+
+          ${ui.pe.tab === 'hub' ? `
+            ${weak.length ? `
+              <div class="card stack-sm" style="border-left:4px solid var(--warning);">
+                <div class="h3">🎯 Рекомендации по вашим ошибкам (&lt; 75%)</div>
+                <div class="flex flex-wrap gap-2">
+                  ${weak.map(k => `<button class="btn btn-secondary btn-sm" data-action="pe-start-skill" data-skill="${k}">Отработать: ${SKILL_LABELS[k]}</button>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+            <div class="grid grid-3">
+              ${Object.entries(SKILL_LABELS).map(([k, lbl]) => {
+                const st = skStats[k] || { attempts: 0, correct: 0 };
+                const acc = st.attempts ? safePct(st.correct, st.attempts) + '%' : '—';
+                return `
+                  <button class="card stack-sm" style="text-align:left;cursor:pointer;" data-action="pe-start-skill" data-skill="${k}">
+                    <div class="flex justify-between"><span class="h3">${lbl}</span><span class="badge font-mono">${acc}</span></div>
+                    <div class="small">Попыток: ${st.attempts}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          ` : ui.pe.tab === 'daily' ? `
+            <div class="grid grid-2">
+              <div class="card stack-sm">
+                <div class="h2">Daily Challenge</div>
+                <p class="muted">6 смешанных заданий на грамматику, порядок слов и правописание.</p>
+                <div><button class="btn btn-primary btn-sm" data-action="pe-start-daily">Начать вызов дня</button></div>
+              </div>
+              <div class="card stack-sm">
+                <div class="h2">Sentence of the Day</div>
+                <div class="card-subtle">
+                  <div class="h3">Practice turns knowledge into confidence.</div>
+                  <div class="small">Практика превращает знания в уверенность.</div>
+                </div>
+                <div><button class="btn btn-secondary btn-sm" data-action="speak" data-text="Practice turns knowledge into confidence.">🔊 Прослушать</button></div>
+              </div>
+            </div>
+          ` : ui.pe.tab === 'levels' ? `
+            <div class="grid grid-3">
+              ${CEFR_LEVELS.map(l => {
+                const isCur = l.id === s.user.levelIndex;
+                const best = s.stats.levelExams[l.id] || 0;
+                return `
+                  <div class="card stack-sm" style="${isCur ? 'border-color:var(--accent);' : ''}">
+                    <div class="flex justify-between"><span class="badge ${isCur ? 'badge-accent' : best >= 80 ? 'badge-success' : ''} font-mono">${l.code}</span><span class="small font-mono">${best ? 'Лучший: ' + best + '%' : ''}</span></div>
+                    <div class="h3">${l.name}</div>
+                    <div class="small">${l.desc}</div>
+                    <button class="btn btn-secondary btn-sm" data-action="pe-start-exam" data-lvl="${l.id}">Сдать экзамен (≥80%)</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="card stack-sm">
+              <div class="flex items-center justify-between">
+                <h2 class="h2">Активность выполнения заданий</h2>
+                <div class="flex gap-1">
+                  <button class="btn btn-sm ${ui.pe.range === 7 ? 'btn-primary' : 'btn-secondary'}" data-action="pe-range" data-days="7">7 дней</button>
+                  <button class="btn btn-sm ${ui.pe.range === 30 ? 'btn-primary' : 'btn-secondary'}" data-action="pe-range" data-days="30">30 дней</button>
+                </div>
+              </div>
+              ${renderSvgChart(ui.pe.range)}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderSvgChart(days) {
+      const act = AppStore.state.stats.activityByDate || {};
+      const pts = Array.from({ length: days }, (_, i) => {
+        const dk = dateKey(days - 1 - i);
+        return { dk, val: act[dk]?.tasks || 0 };
+      });
+      const max = Math.max(5, ...pts.map(p => p.val));
+      const w = 600, h = 110, bw = Math.max(5, Math.floor((w - 20) / days) - 4);
+      const bars = pts.map((p, i) => {
+        const bh = Math.round((p.val / max) * (h - 24));
+        const x = 10 + i * ((w - 20) / days);
+        const y = h - 14 - bh;
+        return `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(2, bh)}" rx="3" fill="var(--accent)" opacity="${p.val ? 0.9 : 0.2}"><title>${p.dk}: ${p.val}</title></rect>`;
+      }).join('');
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:120px;background:var(--bg-subtle);border-radius:10px;">${bars}</svg>`;
+    }
+
+    function renderMyProgress() {
+      const s = AppStore.state;
+      const m = AppStore.getMetrics();
+      const openMistakes = s.mistakes.filter(x => !x.resolved);
+
+      return `
+        <div class="stack">
+          <div class="card flex flex-wrap items-center justify-between gap-2">
+            <div><h1 class="h1">My Progress — Прогресс и резервное копирование</h1><p class="muted">Все данные хранятся локально. Используйте экспорт JSON для переноса между устройствами.</p></div>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn btn-secondary btn-sm" data-action="export-json">⬇ Экспорт JSON</button>
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">⬆ Импорт JSON<input type="file" id="import-json-input" accept="application/json" style="display:none;" /></label>
+              <button class="btn btn-danger btn-sm" data-action="reset-modal">Сброс</button>
+            </div>
+          </div>
+
+          <div class="grid grid-4 grid-2-sm">
+            <div class="card"><div class="small">Общий прогресс</div><div class="kpi-val">${m.overallPct}%</div></div>
+            <div class="card"><div class="small">Parts of Speech</div><div class="kpi-val">${m.masteredPos}/10</div></div>
+            <div class="card"><div class="small">Grammar Academy</div><div class="kpi-val">${m.masteredGram}/20</div></div>
+            <div class="card"><div class="small">Прослушиваний TTS</div><div class="kpi-val">${s.stats.listeningCount}</div></div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="flex items-center justify-between">
+              <h2 class="h2">Журнал ошибок (${openMistakes.length} активных)</h2>
+            </div>
+            ${!s.mistakes.length ? '<p class="muted">Ошибок пока нет — отличная работа!</p>' : s.mistakes.slice(0, 20).map(mk => `
+              <div class="card-subtle flex flex-wrap items-center justify-between gap-2" style="${mk.resolved ? 'opacity:0.55;' : ''}">
+                <div>
+                  <span class="badge font-mono">${esc(mk.source)}</span> <strong style="margin-left:4px;">${esc(mk.prompt)}</strong>
+                  <div class="small"><span style="color:var(--danger);">Ваш: ${esc(mk.userAnswer)}</span> → <span style="color:var(--success);" class="font-mono">Верно: ${esc(mk.correctAnswer)}</span></div>
+                </div>
+                ${mk.resolved ? '<span class="badge badge-success">✓ Разобрано</span>' : `<button class="btn btn-secondary btn-sm" data-action="resolve-mistake" data-id="${mk.id}">Разобрано</button>`}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. SHELL & MAIN RENDER
+    // =========================================================================
+    function renderApp() {
+      const { route, params } = getRoute();
+      if (route !== 'dashboard' && route !== 'my-progress') {
+        AppStore.state.user.lastRoute = route;
+        AppStore.save();
+      }
+      const s = AppStore.state;
+      const curNav = NAV_ITEMS.find(n => n.id === route) || NAV_ITEMS[0];
+      const groups = [...new Set(NAV_ITEMS.map(n => n.group))];
+
+      let pageHtml = '';
+      if (route === 'dashboard') pageHtml = renderDashboard();
+      else if (route === 'parts-of-speech') pageHtml = renderPartsOfSpeech(params);
+      else if (route === 'sentence-builder') pageHtml = renderSentenceBuilder();
+      else if (route === 'grammar-academy') pageHtml = renderGrammarAcademy(params);
+      else if (route === 'flashcards') pageHtml = renderFlashcards();
+      else if (route === 'dictionary') pageHtml = renderDictionary();
+      else if (route === 'spelling') pageHtml = renderSpelling();
+      else if (route === 'speaking-listening') pageHtml = renderSpeakingListening();
+      else if (route === 'practice') pageHtml = renderPractice();
+      else if (route === 'my-progress') pageHtml = renderMyProgress();
+
+      document.getElementById('app').innerHTML = `
+        <div class="shell">
+          <div class="drawer-backdrop ${ui.drawerOpen ? 'open' : ''}" data-action="close-drawer"></div>
+          <aside class="sidebar ${ui.drawerOpen ? 'open' : ''}">
+            <div class="sidebar-brand">
+              <div class="brand-logo">L</div>
+              <div>
+                <div class="h3">LINGORA</div>
+                <div class="small">LexiconOS • EdTech</div>
+              </div>
+            </div>
+            <nav class="sidebar-nav">
+              ${groups.map(g => `
+                <div class="nav-group-label">${g}</div>
+                ${NAV_ITEMS.filter(n => n.group === g).map(n => `
+                  <button class="nav-item ${n.id === route ? 'active' : ''}" data-nav="${n.id}">
+                    <span>${n.icon}</span><span>${n.label}</span>
+                  </button>
+                `).join('')}
+              `).join('')}
+            </nav>
+          </aside>
+
+          <div class="main-col">
+            <header class="topbar">
+              <div class="topbar-left">
+                <button class="btn btn-secondary btn-sm menu-btn" data-action="toggle-drawer">☰</button>
+                <span class="h3">${curNav.icon} ${curNav.label}</span>
+              </div>
+              <div class="topbar-right">
+                <button class="btn btn-secondary btn-sm font-mono" data-action="toggle-accent">${s.audio.accent === 'en-US' ? '🇺🇸 US' : '🇬🇧 UK'}</button>
+                <button class="btn btn-secondary btn-sm font-mono" data-action="cycle-rate">${s.audio.rate}x</button>
+                <button class="btn btn-secondary btn-sm" data-action="toggle-theme">${s.theme === 'dark' ? '☀️ Светлая' : '🌙 Тёмная'}</button>
+              </div>
+            </header>
+            <main class="content">${pageHtml}</main>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. EVENT DELEGATION (ZERO INLINE QUOTE BUGS)
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const navBtn = e.target.closest('[data-nav]');
+      if (navBtn) {
+        ui.drawerOpen = false;
+        const p = {};
+        if (navBtn.dataset.paramModule) p.module = navBtn.dataset.paramModule;
+        navigate(navBtn.dataset.nav, p);
+        return;
+      }
+
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const act = btn.dataset.action;
+
+      if (act === 'close-modal-bg' && e.target !== btn) return;
+      if (act === 'close-modal-bg' || act === 'close-modal') { closeModal(); return; }
+      if (act === 'toggle-drawer') { ui.drawerOpen = !ui.drawerOpen; renderApp(); return; }
+      if (act === 'close-drawer') { ui.drawerOpen = false; renderApp(); return; }
+      if (act === 'toggle-theme') { AppStore.toggleTheme(); renderApp(); return; }
+      if (act === 'toggle-accent') {
+        AppStore.state.audio.accent = AppStore.state.audio.accent === 'en-US' ? 'en-GB' : 'en-US';
+        AppStore.save(); renderApp(); return;
+      }
+      if (act === 'cycle-rate') {
+        const rates = [0.75, 1, 1.2];
+        const cur = rates.indexOf(AppStore.state.audio.rate);
+        AppStore.state.audio.rate = rates[(cur + 1) % rates.length];
+        AppStore.save(); renderApp(); return;
+      }
+      if (act === 'speak') { e.stopPropagation(); SpeechService.speak(btn.dataset.text); return; }
+      if (act === 'speak-slow') { e.stopPropagation(); SpeechService.speak(btn.dataset.text, 0.75); return; }
+      if (act === 'speak-stop') { SpeechService.stop(); return; }
+
+      // Dashboard Quick SRS
+      if (act === 'open-quick-srs') {
+        const due = AppStore.getMetrics().dueWords;
+        if (!due.length) { showToast('На сегодня все карточки повторены!', 'success'); return; }
+        ui.fc = { queue: due.slice(0, 10).map(w => w.id), queueName: 'Быстрое повторение', idx: 0, flipped: false };
+        navigate('flashcards'); return;
+      }
+
+      // Parts of Speech
+      if (act === 'pos-select') {
+        ui.pos = { modId: btn.dataset.id, tab: 'theory', inspected: null, miniAns: null, quizIdx: 0, quizScore: 0, quizDone: false, quizFeedback: null, fillVal: '' };
+        renderApp(); return;
+      }
+      if (act === 'pos-tab') { ui.pos.tab = btn.dataset.tab; renderApp(); return; }
+      if (act === 'pos-mini') {
+        const mod = POS_MODULES.find(m => m.id === ui.pos.modId);
+        const idx = Number(btn.dataset.idx);
+        ui.pos.miniAns = idx;
+        if (idx === mod.miniCheck.ans) {
+          AppStore.state.posProgress[mod.id] = { ...(AppStore.state.posProgress[mod.id] || {}), theoryDone: true };
+          AppStore.recordTask(true, 'parts_of_speech');
+        }
+        renderApp(); return;
+      }
+      if (act === 'pos-inspect') {
+        const mod = POS_MODULES.find(m => m.id === ui.pos.modId);
+        ui.pos.inspected = mod.examples[Number(btn.dataset.ei)].tokens[Number(btn.dataset.ti)];
+        renderApp(); return;
+      }
+      if (act === 'pos-quiz-ans' || act === 'pos-quiz-fill') {
+        const mod = POS_MODULES.find(m => m.id === ui.pos.modId);
+        const q = mod.quiz[ui.pos.quizIdx];
+        const userAns = act === 'pos-quiz-ans' ? q.opts[Number(btn.dataset.idx)] : (document.getElementById('pos-fill-input')?.value || '').trim();
+        const ok = normText(userAns) === normText(q.ans);
+        if (ok) ui.pos.quizScore += 1;
+        else AppStore.logMistake({ source: 'Parts of Speech', skill: 'parts_of_speech', prompt: q.q, userAnswer: userAns, correctAnswer: q.ans, rule: q.rule });
+        AppStore.recordTask(ok, 'parts_of_speech');
+        ui.pos.quizFeedback = { ok };
+        renderApp(); return;
+      }
+      if (act === 'pos-quiz-next') {
+        const mod = POS_MODULES.find(m => m.id === ui.pos.modId);
+        if (ui.pos.quizIdx + 1 < mod.quiz.length) {
+          ui.pos.quizIdx += 1; ui.pos.quizFeedback = null; ui.pos.fillVal = '';
+        } else {
+          ui.pos.quizDone = true;
+          const pct = safePct(ui.pos.quizScore, mod.quiz.length);
+          const prev = AppStore.state.posProgress[mod.id] || {};
+          AppStore.state.posProgress[mod.id] = { ...prev, bestTest: Math.max(prev.bestTest || 0, pct), mastered: prev.mastered || pct >= 75 };
+          AppStore.save();
+        }
+        renderApp(); return;
+      }
+      if (act === 'pos-quiz-restart') { ui.pos.quizIdx = 0; ui.pos.quizScore = 0; ui.pos.quizDone = false; ui.pos.quizFeedback = null; ui.pos.fillVal = ''; renderApp(); return; }
+
+      // Sentence Builder
+      if (act === 'sb-tab') { ui.sb.tab = btn.dataset.tab; renderApp(); return; }
+      if (act === 'sb-basics-check') { ui.sb.basicsDone = Number(btn.dataset.idx) === 1; AppStore.recordTask(ui.sb.basicsDone, 'word_order'); renderApp(); return; }
+      if (act === 'sb-ord-add') {
+        const item = BUILDER_DATA.ordering[ui.sb.ordIdx % BUILDER_DATA.ordering.length];
+        const i = Number(btn.dataset.idx);
+        if (!ui.sb.ordPicked.some(p => p.i === i)) ui.sb.ordPicked.push({ i, w: item.tokens[i] });
+        renderApp(); return;
+      }
+      if (act === 'sb-ord-rem') { ui.sb.ordPicked.splice(Number(btn.dataset.idx), 1); renderApp(); return; }
+      if (act === 'sb-ord-clear') { ui.sb.ordPicked = []; ui.sb.ordFb = null; renderApp(); return; }
+      if (act === 'sb-ord-check') {
+        const item = BUILDER_DATA.ordering[ui.sb.ordIdx % BUILDER_DATA.ordering.length];
+        const ans = ui.sb.ordPicked.map(p => p.w).join(' ');
+        const ok = normText(ans) === normText(item.ans);
+        ui.sb.ordFb = { ok };
+        AppStore.recordTask(ok, 'word_order');
+        if (!ok) AppStore.logMistake({ source: 'Sentence Builder', skill: 'word_order', prompt: item.ru, userAnswer: ans, correctAnswer: item.ans, rule: item.exp });
+        renderApp(); return;
+      }
+      if (act === 'sb-ord-next') { ui.sb.ordIdx += 1; ui.sb.ordPicked = []; ui.sb.ordFb = null; renderApp(); return; }
+      if (act === 'sb-tr-check') {
+        const item = BUILDER_DATA.translations[ui.sb.trIdx % BUILDER_DATA.translations.length];
+        ui.sb.trVal = document.getElementById('sb-tr-input')?.value || '';
+        const ok = item.answers.some(a => normText(a) === normText(ui.sb.trVal));
+        ui.sb.trFb = { ok };
+        AppStore.recordTask(ok, 'word_order');
+        if (!ok) AppStore.logMistake({ source: 'Sentence Builder', skill: 'word_order', prompt: item.ru, userAnswer: ui.sb.trVal, correctAnswer: item.answers[0], rule: item.hint });
+        renderApp(); return;
+      }
+      if (act === 'sb-tr-next') { ui.sb.trIdx += 1; ui.sb.trVal = ''; ui.sb.trFb = null; renderApp(); return; }
+      if (act === 'sb-an-pick') {
+        const item = BUILDER_DATA.analysis[ui.sb.anIdx % BUILDER_DATA.analysis.length];
+        ui.sb.anToken = item.tokens[Number(btn.dataset.idx)]; renderApp(); return;
+      }
+      if (act === 'sb-an-next') { ui.sb.anIdx += 1; ui.sb.anToken = null; renderApp(); return; }
+      if (act === 'sb-err-check') {
+        const item = BUILDER_DATA.errors[ui.sb.errIdx % BUILDER_DATA.errors.length];
+        ui.sb.errVal = document.getElementById('sb-err-input')?.value || '';
+        const ok = normText(ui.sb.errVal) === normText(item.fix);
+        ui.sb.errFb = { ok };
+        AppStore.recordTask(ok, 'verb_tenses');
+        renderApp(); return;
+      }
+      if (act === 'sb-err-next') { ui.sb.errIdx += 1; ui.sb.errVal = ''; ui.sb.errFb = null; renderApp(); return; }
+      if (act === 'sb-free-check') {
+        const val = (document.getElementById('sb-free-input')?.value || '').trim();
+        ui.sb.freeVal = val;
+        const words = val.split(/\s+/).filter(Boolean).length;
+        const ok = words >= 8 && /[.!?]/.test(val);
+        ui.sb.freeFb = { ok, msg: ok ? `✓ Хорошая структура (${words} слов). Продолжайте практиковать свободное письмо!` : 'Напишите минимум 8 слов и завершите предложения знаками препинания.' };
+        AppStore.recordTask(ok, 'word_order');
+        renderApp(); return;
+      }
+      if (act === 'sb-free-next') { ui.sb.freeIdx += 1; ui.sb.freeVal = ''; ui.sb.freeFb = null; renderApp(); return; }
+
+      // Grammar Academy
+      if (act === 'gr-cat') { ui.gr.cat = btn.dataset.cat; renderApp(); return; }
+      if (act === 'gr-open') { ui.gr.topicId = btn.dataset.id; ui.gr.tab = 'theory'; ui.gr.qIdx = 0; ui.gr.qScore = 0; ui.gr.qDone = false; ui.gr.qFb = null; renderApp(); return; }
+      if (act === 'gr-back') { ui.gr.topicId = null; renderApp(); return; }
+      if (act === 'gr-tab') { ui.gr.tab = btn.dataset.tab; renderApp(); return; }
+      if (act === 'gr-quiz-ans') {
+        const t = GRAMMAR_TOPICS.find(x => x.id === ui.gr.topicId);
+        const q = t.quiz[ui.gr.qIdx];
+        const picked = q.opts[Number(btn.dataset.idx)];
+        const ok = picked === q.ans;
+        if (ok) ui.gr.qScore += 1;
+        else AppStore.logMistake({ source: 'Grammar: ' + t.title, skill: 'verb_tenses', prompt: q.q, userAnswer: picked, correctAnswer: q.ans, rule: t.aff });
+        AppStore.recordTask(ok, 'verb_tenses');
+        ui.gr.qFb = { ok }; renderApp(); return;
+      }
+      if (act === 'gr-quiz-next') {
+        const t = GRAMMAR_TOPICS.find(x => x.id === ui.gr.topicId);
+        if (ui.gr.qIdx + 1 < t.quiz.length) { ui.gr.qIdx += 1; ui.gr.qFb = null; }
+        else {
+          ui.gr.qDone = true;
+          const pct = safePct(ui.gr.qScore, t.quiz.length);
+          const prev = AppStore.state.grammarProgress[t.id] || {};
+          AppStore.state.grammarProgress[t.id] = { ...prev, bestTest: Math.max(prev.bestTest || 0, pct), mastered: prev.mastered || pct >= 80 };
+          AppStore.save();
+        }
+        renderApp(); return;
+      }
+      if (act === 'gr-quiz-restart') { ui.gr.qIdx = 0; ui.gr.qScore = 0; ui.gr.qDone = false; ui.gr.qFb = null; renderApp(); return; }
+      if (act === 'gr-cmp-ans') {
+        const c = GRAMMAR_COMPARISONS.find(x => x.id === btn.dataset.cid);
+        const ok = c.quiz.opts[Number(btn.dataset.idx)] === c.quiz.ans;
+        ui.gr.cmpFb[c.id] = { ok };
+        AppStore.recordTask(ok, 'verb_tenses');
+        renderApp(); return;
+      }
+
+      // Flashcards
+      if (act === 'fc-start' || act === 'fc-start-col') {
+        const s = AppStore.state;
+        const today = dateKey(0);
+        let list = [];
+        let name = '';
+        if (act === 'fc-start-col') {
+          const col = COLLECTIONS.find(c => c.id === btn.dataset.col);
+          list = s.words.filter(w => w.col === btn.dataset.col);
+          name = col ? col.name : 'Коллекция';
+        } else {
+          const m = btn.dataset.mode;
+          if (m === 'due') { list = s.words.filter(w => w.dueDate <= today); name = 'На повтор сегодня'; }
+          else if (m === 'new') { list = s.words.filter(w => w.status === 'new'); name = 'Новые слова'; }
+          else if (m === 'hard') { list = s.words.filter(w => (w.lapses || 0) > 0); name = 'Сложные слова'; }
+          else { list = s.words.filter(w => w.favorite); name = 'Избранное'; }
+        }
+        if (!list.length) { showToast('В этой очереди пока нет карточек.', 'danger'); return; }
+        ui.fc = { queue: list.slice(0, 15).map(w => w.id), queueName: name, idx: 0, flipped: false };
+        renderApp(); return;
+      }
+      if (act === 'fc-flip') { ui.fc.flipped = !ui.fc.flipped; renderApp(); return; }
+      if (act === 'fc-fav') {
+        e.stopPropagation();
+        const w = AppStore.state.words.find(x => x.id === btn.dataset.id);
+        if (w) { w.favorite = !w.favorite; AppStore.save(); renderApp(); }
+        return;
+      }
+      if (act === 'fc-rate') {
+        const id = ui.fc.queue[ui.fc.idx];
+        AppStore.reviewWord(id, btn.dataset.q);
+        ui.fc.idx += 1; ui.fc.flipped = false;
+        renderApp(); return;
+      }
+      if (act === 'fc-exit') { ui.fc.queue = null; renderApp(); return; }
+
+      // Dictionary
+      if (act === 'dict-fav-toggle') { ui.dict.favOnly = !ui.dict.favOnly; renderApp(); return; }
+      if (act === 'dict-open') {
+        const w = AppStore.state.words.find(x => x.id === btn.dataset.id);
+        if (!w) return;
+        openModal(`
+          <div class="stack-sm">
+            <div class="flex items-center justify-between">
+              <span class="badge pos-${w.pos}">${esc(w.pos)}</span>
+              <button class="btn btn-ghost btn-sm" data-action="close-modal">✕</button>
+            </div>
+            <div class="h1">${esc(w.word)} <span class="font-mono small">${esc(w.ipa)}</span></div>
+            <div class="h2 muted">${esc(w.tr)}</div>
+            ${w.forms ? `<div class="card-subtle font-mono small">Формы глагола: ${esc(w.forms)}</div>` : ''}
+            <div class="card-subtle"><div><strong>${esc(w.ex)}</strong></div><div class="small">${esc(w.exRu)}</div></div>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn btn-secondary btn-sm" data-action="speak" data-text="${esc(w.word)}">🔊 Слово</button>
+              <button class="btn btn-secondary btn-sm" data-action="speak" data-text="${esc(w.ex)}">🔊 Пример</button>
+              <button class="btn btn-primary btn-sm" data-action="dict-goto-pos" data-pos="${w.pos}">Урок Parts of Speech →</button>
+            </div>
+          </div>
+        `);
+        return;
+      }
+      if (act === 'dict-goto-pos') { closeModal(); navigate('parts-of-speech', { module: btn.dataset.pos }); return; }
+      if (act === 'dict-add-modal') {
+        openModal(`
+          <div class="stack-sm">
+            <div class="flex items-center justify-between"><h2 class="h2">Добавить слово</h2><button class="btn btn-ghost btn-sm" data-action="close-modal">✕</button></div>
+            <input class="input" id="nw-word" placeholder="English word (например: inspire)" />
+            <input class="input" id="nw-tr" placeholder="Перевод на русский" />
+            <div class="grid grid-2">
+              <select class="select" id="nw-pos">${POS_MODULES.map(p => `<option value="${p.id}">${p.short}</option>`).join('')}</select>
+              <select class="select" id="nw-col">${COLLECTIONS.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select>
+            </div>
+            <input class="input" id="nw-ex" placeholder="Пример предложения на английском" />
+            <button class="btn btn-primary" data-action="dict-save-new">Сохранить слово</button>
+          </div>
+        `);
+        return;
+      }
+      if (act === 'dict-save-new') {
+        const word = (document.getElementById('nw-word')?.value || '').trim();
+        const tr = (document.getElementById('nw-tr')?.value || '').trim();
+        if (!word || !tr) { showToast('Заполните слово и перевод.', 'danger'); return; }
+        AppStore.state.words.unshift(makeDefaultWordState({
+          id: 'u_' + Date.now(), word, tr, ipa: '', pos: document.getElementById('nw-pos').value,
+          col: document.getElementById('nw-col').value, diff: 'A2',
+          ex: (document.getElementById('nw-ex')?.value || '').trim() || `I use the word "${word}" in context.`,
+          exRu: ''
+        }));
+        AppStore.save(); closeModal(); showToast('Слово добавлено в словарь!', 'success'); renderApp(); return;
+      }
+
+      // Spelling
+      if (act === 'sp-mode') { ui.sp.mode = btn.dataset.mode; ui.sp.val = ''; ui.sp.fb = null; renderApp(); return; }
+      if (act === 'sp-check') {
+        const s = AppStore.state;
+        const w = s.words[ui.sp.idx % s.words.length];
+        const fix = SPELLING_FIXES[ui.sp.idx % SPELLING_FIXES.length];
+        const diffIds = s.stats.difficultWords || [];
+        const diffWord = diffIds.length ? (s.words.find(x => x.id === diffIds[ui.sp.idx % diffIds.length]) || w) : w;
+        const target = ui.sp.mode === 'fix' ? fix.good : ui.sp.mode === 'dictation' ? w.ex : ui.sp.mode === 'hard' ? diffWord.word : w.word;
+        const val = (document.getElementById('sp-input')?.value || '').trim();
+        ui.sp.val = val;
+        const ok = normText(val) === normText(target);
+        if (ok) {
+          s.stats.spellingCorrect += 1;
+          if (ui.sp.mode === 'hard') s.stats.difficultWords = diffIds.filter(id => id !== diffWord.id);
+        } else {
+          if (ui.sp.mode !== 'fix' && ui.sp.mode !== 'dictation' && !diffIds.includes(w.id)) s.stats.difficultWords.push(w.id);
+          AppStore.logMistake({ source: 'Spelling', skill: 'spelling', prompt: target, userAnswer: val, correctAnswer: target, rule: 'Правописание' });
+        }
+        AppStore.recordTask(ok, 'spelling');
+        ui.sp.fb = { ok, target, diff: charDiffHtml(val, target) };
+        renderApp(); return;
+      }
+      if (act === 'sp-next') { ui.sp.idx += 1; ui.sp.val = ''; ui.sp.fb = null; renderApp(); return; }
+
+      // Speaking & Listening
+      if (act === 'sl-tab') { ui.sl.tab = btn.dataset.tab; renderApp(); return; }
+      if (act === 'sl-sub') { ui.sl.sub = btn.dataset.sub; ui.sl.idx = 0; ui.sl.asrCmp = null; ui.sl.asrErr = ''; renderApp(); return; }
+      if (act === 'sl-next') { ui.sl.idx += 1; ui.sl.asrCmp = null; ui.sl.asrErr = ''; renderApp(); return; }
+      if (act === 'sl-record') {
+        const list = SPEAKING_ITEMS[ui.sl.sub];
+        const item = list[ui.sl.idx % list.length];
+        ui.sl.asrErr = ''; showToast('Говорите в микрофон...');
+        SpeechService.startASR((tr) => {
+          ui.sl.asrText = tr;
+          const targetWords = normText(item.en).split(' ').filter(Boolean);
+          const spokenSet = new Set(normText(tr).split(' ').filter(Boolean));
+          const words = targetWords.map(w => ({ w, ok: spokenSet.has(w) }));
+          const pct = safePct(words.filter(x => x.ok).length, words.length);
+          ui.sl.asrCmp = { words, pct };
+          AppStore.state.stats.speakingAttempts += 1;
+          AppStore.recordTask(pct >= 70, 'parts_of_speech');
+          renderApp();
+        }, (err) => { ui.sl.asrErr = err; renderApp(); });
+        return;
+      }
+      if (act === 'sl-listen-pick') { ui.sl.listenId = btn.dataset.id; ui.sl.listenAns = {}; ui.sl.listenSubmitted = false; renderApp(); return; }
+      if (act === 'sl-listen-ans') { ui.sl.listenAns[Number(btn.dataset.qi)] = Number(btn.dataset.oi); renderApp(); return; }
+      if (act === 'sl-listen-submit') {
+        ui.sl.listenSubmitted = true;
+        const p = LISTENING_PASSAGES.find(x => x.id === ui.sl.listenId);
+        const hits = p.qs.filter((q, i) => ui.sl.listenAns[i] === q.ans).length;
+        AppStore.recordTask(hits === p.qs.length, 'parts_of_speech');
+        renderApp(); return;
+      }
+
+      // Practice Engine
+      if (act === 'pe-tab') { ui.pe.tab = btn.dataset.tab; renderApp(); return; }
+      if (act === 'pe-range') { ui.pe.range = Number(btn.dataset.days); renderApp(); return; }
+      if (act === 'pe-start-smart' || act === 'pe-start-skill' || act === 'pe-start-daily' || act === 'pe-start-exam') {
+        let items = [...PRACTICE_BANK];
+        let title = 'Умная тренировка';
+        let examLvl = null;
+        if (act === 'pe-start-skill') {
+          const sk = btn.dataset.skill;
+          items = PRACTICE_BANK.filter(x => x.skill === sk);
+          if (!items.length) items = PRACTICE_BANK.slice(0, 5);
+          title = 'Навык: ' + (SKILL_LABELS[sk] || sk);
+        } else if (act === 'pe-start-daily') {
+          items = PRACTICE_BANK.slice(0, 6);
+          title = 'Daily Challenge';
+        } else if (act === 'pe-start-exam') {
+          examLvl = Number(btn.dataset.lvl);
+          items = PRACTICE_BANK.filter(x => x.level <= examLvl + 1).slice(0, 8);
+          title = 'Экзамен ' + CEFR_LEVELS[examLvl].code;
+        } else {
+          items = PRACTICE_BANK.slice(0, 6);
+        }
+        ui.pe.session = { title, items, idx: 0, correct: 0, done: false, fb: null, examLvl };
+        ui.pe.val = ''; ui.pe.picked = [];
+        renderApp(); return;
+      }
+      if (act === 'pe-ord-add') {
+        const item = ui.pe.session.items[ui.pe.session.idx];
+        const i = Number(btn.dataset.idx);
+        if (!ui.pe.picked.some(p => p.i === i)) ui.pe.picked.push({ i, w: item.tokens[i] });
+        renderApp(); return;
+      }
+      if (act === 'pe-ord-rem') { ui.pe.picked.splice(Number(btn.dataset.idx), 1); renderApp(); return; }
+      if (act === 'pe-ans-mc' || act === 'pe-ans-fill' || act === 'pe-ans-order') {
+        const sess = ui.pe.session;
+        const item = sess.items[sess.idx];
+        let ans = '';
+        if (act === 'pe-ans-mc') ans = item.opts[Number(btn.dataset.idx)];
+        else if (act === 'pe-ans-fill') ans = (document.getElementById('pe-fill-input')?.value || '').trim();
+        else ans = ui.pe.picked.map(p => p.w).join(' ');
+        const ok = normText(ans) === normText(item.ans);
+        if (ok) sess.correct += 1;
+        else AppStore.logMistake({ source: 'Practice Engine', skill: item.skill, prompt: item.prompt, userAnswer: ans, correctAnswer: item.ans, rule: item.rule });
+        AppStore.recordTask(ok, item.skill);
+        sess.fb = { ok };
+        renderApp(); return;
+      }
+      if (act === 'pe-next') {
+        const sess = ui.pe.session;
+        if (sess.idx + 1 < sess.items.length) {
+          sess.idx += 1; sess.fb = null; ui.pe.val = ''; ui.pe.picked = [];
+        } else {
+          sess.done = true;
+          const pct = safePct(sess.correct, sess.items.length);
+          if (sess.examLvl !== null) {
+            AppStore.state.stats.levelExams[sess.examLvl] = Math.max(AppStore.state.stats.levelExams[sess.examLvl] || 0, pct);
+            if (pct >= 80 && sess.examLvl >= AppStore.state.user.levelIndex && sess.examLvl + 1 < CEFR_LEVELS.length) {
+              AppStore.state.user.levelIndex = sess.examLvl + 1;
+              showToast('Новый уровень: ' + CEFR_LEVELS[AppStore.state.user.levelIndex].name + '!', 'success');
+            }
+            AppStore.save();
+          }
+        }
+        renderApp(); return;
+      }
+      if (act === 'pe-exit') { ui.pe.session = null; renderApp(); return; }
+      if (act === 'pe-exit-mistakes') { ui.pe.session = null; navigate('my-progress'); return; }
+
+      // My Progress
+      if (act === 'resolve-mistake') { AppStore.resolveMistake(btn.dataset.id); renderApp(); return; }
+      if (act === 'export-json') {
+        const blob = new Blob([JSON.stringify(AppStore.state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `lingora-backup-${dateKey(0)}.json`; a.click();
+        URL.revokeObjectURL(url); showToast('JSON сохранён!', 'success'); return;
+      }
+      if (act === 'reset-modal') {
+        openModal(`
+          <div class="stack-sm">
+            <h2 class="h2">Сбросить весь прогресс?</h2>
+            <p class="muted">Локальные данные, слова и статистика вернутся к начальному состоянию.</p>
+            <div class="flex justify-between gap-2">
+              <button class="btn btn-secondary" data-action="close-modal">Отмена</button>
+              <button class="btn btn-danger" data-action="confirm-reset">Да, сбросить</button>
+            </div>
+          </div>
+        `);
+        return;
+      }
+      if (act === 'confirm-reset') { AppStore.reset(); closeModal(); showToast('Прогресс сброшен.'); renderApp(); return; }
+    });
+
+    // Live inputs & selects
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'dict-search') { ui.dict.q = e.target.value; renderApp(); document.getElementById('dict-search')?.focus(); }
+    });
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'dict-col') { ui.dict.col = e.target.value; renderApp(); }
+      else if (e.target.id === 'dict-pos') { ui.dict.pos = e.target.value; renderApp(); }
+      else if (e.target.id === 'import-json-input') {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(String(r.result || ''));
+            if (!p || !p.user || !Array.isArray(p.words)) throw new Error('bad');
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+            AppStore.init(); showToast('Данные импортированы!', 'success'); renderApp();
+          } catch (err) { showToast('Некорректный JSON-файл.', 'danger'); }
+        };
+        r.readAsText(file);
+      }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeModal(); ui.drawerOpen = false; renderApp(); }
+      if (getRoute().route === 'flashcards' && ui.fc.queue && ui.fc.idx < ui.fc.queue.length && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+        const id = ui.fc.queue[ui.fc.idx];
+        if (e.code === 'Space') { e.preventDefault(); ui.fc.flipped = !ui.fc.flipped; renderApp(); }
+        else if (e.key === '1') { AppStore.reviewWord(id, 'again'); ui.fc.idx += 1; ui.fc.flipped = false; renderApp(); }
+        else if (e.key === '2') { AppStore.reviewWord(id, 'review'); ui.fc.idx += 1; ui.fc.flipped = false; renderApp(); }
+        else if (e.key === '3') { AppStore.reviewWord(id, 'know'); ui.fc.idx += 1; ui.fc.flipped = false; renderApp(); }
+        else if (e.key.toLowerCase() === 'f') {
+          const w = AppStore.state.words.find(x => x.id === id);
+          if (w) { w.favorite = !w.favorite; AppStore.save(); renderApp(); }
+        }
+      }
+    });
+
+    window.addEventListener('hashchange', () => { ui.drawerOpen = false; SpeechService.stop(); renderApp(); });
+    window.onload = function () { AppStore.init(); renderApp(); };
+  </script>
+</body>
+</html>
